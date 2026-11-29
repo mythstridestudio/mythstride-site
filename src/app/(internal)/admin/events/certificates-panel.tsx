@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api/client";
 import { adminCertificatePdf, type Certificate } from "@/lib/api/certificates";
 
-interface Settings { enabled: boolean; hasBackground: boolean }
+interface Settings { enabled: boolean; hasBackground: boolean; storageConfigured: boolean }
 interface Row { playerId: string; code: string; version: number; athleteName: string; issuedAtUtc: string; revokedAtUtc?: string; revocationReason?: string; current: boolean }
 interface Page { items: Row[]; page: number; total: number }
 
@@ -51,8 +51,9 @@ export default function CertificatesPanel({ token, eventId }: { token: string; e
   return <section className="rpg-inset mt-6 grid gap-4 rounded-xl border border-gold-dim/30 p-5" aria-label="Certificados do evento">
     <h2 className="font-display text-2xl text-gold-bright">Certificados de conclusão</h2>
     <p className="text-sm text-text-secondary">O backend emite somente para atletas com conclusão validada e nome informado. Alterar a arte afeta apenas novas emissões.</p>
+    {settings && !settings.storageConfigured && <p role="status" className="text-sm text-gold">Configure o armazenamento externo privado na API antes de habilitar a emissão. PDFs e imagens não serão salvos no servidor.</p>}
     <label className="flex items-center gap-3">
-      <input type="checkbox" checked={settings?.enabled ?? false} disabled={!settings || busy} onChange={event => {
+      <input type="checkbox" checked={settings?.enabled ?? false} disabled={!settings || busy || (!settings.storageConfigured && !settings.enabled)} onChange={event => {
         const enabled = event.target.checked;
         void action(async () => {
           setSettings(await apiFetch<Settings>(`${base}/settings`, { accessToken: token, method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled }) }));
