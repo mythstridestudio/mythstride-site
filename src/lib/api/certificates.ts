@@ -30,3 +30,7 @@ export async function adminCertificatePdf(path: string, token: string): Promise<
   if (!response.ok) throw new ApiError("Não foi possível gerar a prévia.", response.status, null);
   return response.blob();
 }
+
+export function certificateImageUrl(code: string) {
+  return certificatePdfUrl(code).replace(/\/pdf$/, "/image?download=true");
+}

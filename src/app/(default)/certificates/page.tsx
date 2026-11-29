@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError } from "@/lib/api/client";
-import { certificatePdfUrl, verifyCertificate, type Certificate } from "@/lib/api/certificates";
+import { certificateImageUrl, certificatePdfUrl, verifyCertificate, type Certificate } from "@/lib/api/certificates";
 
 export default function CertificatesPage() {
   const [code, setCode] = useState("");
@@ -66,6 +66,7 @@ export default function CertificatesPage() {
       {certificate.state === "issued" && certificate.code && <div className="mt-6 flex flex-wrap gap-3">
         <a className="button button--secondary" href={certificatePdfUrl(certificate.code)} target="_blank" rel="noreferrer">Visualizar certificado</a>
         <a className="button button--primary" href={certificatePdfUrl(certificate.code, true)}>Baixar PDF</a>
+        <a className="button button--secondary" href={certificateImageUrl(certificate.code)}>Baixar imagem para Instagram</a>
       </div>}
     </section>}
   </main>;

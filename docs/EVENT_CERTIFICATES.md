@@ -19,3 +19,8 @@ Validation: production static build, TypeScript check and lint for changed
 certificate files passed. All 61 existing site tests passed. A 390px Chromium test passed with mocked API responses for QR lookup, valid/revoked certificates, hidden revoked downloads, invalid code and horizontal overflow; the page was also visually inspected. Backend/app
 integration must use the new API contract, including revoked and unavailable
 states.
+
+Valid certificates also offer "Baixar imagem para Instagram", downloading the
+backend's immutable portrait PNG. Revoked certificates expose neither PDF nor
+image download actions. The app handles the native Instagram share chooser;
+the public website provides the downloadable image.
