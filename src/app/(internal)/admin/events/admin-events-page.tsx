@@ -75,8 +75,9 @@ import { isAdminAccessToken } from "@/lib/api/auth";
 import ExternalRegistrationPanel from "./external-registration-panel";
 import AdminEventEnrollmentPanel from "./admin-event-enrollment-panel";
 import EventImageUploadField from "./event-image-upload-field";
+import CertificatesPanel from "./certificates-panel";
 
-type EventTab = "participants" | "lifecycle" | "rewards" | "codes" | "registration" | "results";
+type EventTab = "participants" | "lifecycle" | "rewards" | "codes" | "registration" | "certificates" | "results";
 
 type LifecycleAction = "publicar" | "ativar" | "finalizar" | "cancelar";
 
@@ -1846,6 +1847,7 @@ export default function AdminEventsPage() {
                   ["rewards", "Recompensas", selectedEvent.quantidadeRecompensas],
                   ["codes", "Códigos", selectedEvent.quantidadeCodigos],
                   ["registration", "Inscrição externa", null],
+                  ["certificates", "Certificados", null],
                   ["participants", "Participantes do app", null],
                   ["results", "Resultados", null],
                 ] as const
@@ -2382,6 +2384,10 @@ export default function AdminEventsPage() {
               </div>
             )}
 
+            {eventTab === "certificates" && token && (
+              <CertificatesPanel key={`certificates-${selectedEvent.id}`} token={token} eventId={selectedEvent.id} />
+            )}
+
             {eventTab === "participants" && token && (
               <AdminEventEnrollmentPanel key={selectedEvent.id + token} token={token} eventId={selectedEvent.id} eventName={selectedEvent.nome} />
             )}
@@ -2758,3 +2764,4 @@ function Field({
 function DateField({ label, value, onChange, required }: { label: string; value: string; onChange: (value: string) => void; required?: boolean }) {
   return <Field label={label} type="datetime-local" value={value} onChange={onChange} required={required} />;
 }
+
