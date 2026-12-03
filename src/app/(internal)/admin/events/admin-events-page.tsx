@@ -74,10 +74,11 @@ import { ApiError } from "@/lib/api/client";
 import { isAdminAccessToken } from "@/lib/api/auth";
 import ExternalRegistrationPanel from "./external-registration-panel";
 import AdminEventEnrollmentPanel from "./admin-event-enrollment-panel";
+import AutoEnrollmentPanel from "./auto-enrollment-panel";
 import EventImageUploadField from "./event-image-upload-field";
 import CertificatesPanel from "./certificates-panel";
 
-type EventTab = "participants" | "lifecycle" | "rewards" | "codes" | "registration" | "certificates" | "results";
+type EventTab = "auto-enrollment" | "participants" | "lifecycle" | "rewards" | "codes" | "registration" | "certificates" | "results";
 
 type LifecycleAction = "publicar" | "ativar" | "finalizar" | "cancelar";
 
@@ -1849,6 +1850,7 @@ export default function AdminEventsPage() {
                   ["registration", "Inscrição externa", null],
                   ["certificates", "Certificados", null],
                   ["participants", "Participantes do app", null],
+                  ["auto-enrollment", "Inscrição automática", null],
                   ["results", "Resultados", null],
                 ] as const
               ).map(([tab, label, count]) => (
@@ -2386,6 +2388,10 @@ export default function AdminEventsPage() {
 
             {eventTab === "certificates" && token && (
               <CertificatesPanel key={`certificates-${selectedEvent.id}`} token={token} eventId={selectedEvent.id} />
+            )}
+
+            {eventTab === "auto-enrollment" && token && (
+              <AutoEnrollmentPanel key={selectedEvent.id + token} token={token} eventId={selectedEvent.id} eventName={selectedEvent.nome} />
             )}
 
             {eventTab === "participants" && token && (
