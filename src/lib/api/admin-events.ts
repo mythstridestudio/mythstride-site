@@ -12,6 +12,9 @@ export const EVENT_STATUS = {
 
 export type EventStatus = (typeof EVENT_STATUS)[keyof typeof EVENT_STATUS];
 
+/** Backend ModoMetaEvento: 0 = PorAtividade, 1 = DistanciaAcumulada. */
+export type EventGoalMode = 0 | 1;
+
 export interface AdminEvent {
   id: string;
   nome: string;
@@ -23,6 +26,11 @@ export interface AdminEvent {
   fimValidacaoCorrida?: string | null;
   prazoSincronizacao?: string | null;
   distanciaMinimaKm?: number | null;
+  /** Display-only official distances, e.g. "7 km e 15 km". */
+  distanciasOficiais?: string | null;
+  /** 0 = one run of at least distanciaMinimaKm; 1 = accumulated distance. */
+  modoMeta?: EventGoalMode;
+  metaDistanciaAcumuladaKm?: number | null;
   localNome?: string | null;
   endereco?: string | null;
   organizador?: string | null;
@@ -53,6 +61,11 @@ export interface SaveAdminEventRequest {
   fimValidacaoCorrida?: string | null;
   prazoSincronizacao?: string | null;
   distanciaMinimaKm?: number | null;
+  /** Display-only official distances, e.g. "7 km e 15 km". */
+  distanciasOficiais?: string | null;
+  /** 0 = one run of at least distanciaMinimaKm; 1 = accumulated distance. */
+  modoMeta?: EventGoalMode;
+  metaDistanciaAcumuladaKm?: number | null;
   localNome?: string | null;
   endereco?: string | null;
   organizador?: string | null;
@@ -82,7 +95,7 @@ export async function listAdminEvents(accessToken: string): Promise<AdminEvent[]
   let page = 1;
   while (true) {
     const result = await apiFetch<PagedAdminEvents>(
-      `/api/Eventos/paged?page=${page}&pageSize=100`,
+      `/api/Eventos/paged?page=${page}&pageSize=100&includeCancelled=true`,
       { accessToken, cache: "no-store" },
     );
     all.push(...result.items);
@@ -590,6 +603,8 @@ export interface AdminMedalCatalogItem {
 }
 
 export interface AdminPlayerMedal {
+  awardId?: string;
+  hasRunEvidence?: boolean;
   eventId: string;
   medalId: string;
   medalName: string;
@@ -670,5 +685,19 @@ export function updateAdminEventMedal(
     accessToken: token,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
+  });
+}
+
+export function enrollAdminEventPlayers(token: string, eventId: string, playerIds: string[], reason: string, confirmFreeVirtualEvent: boolean) {
+  return apiFetch<{ added: number; alreadyEnrolled: number }>(
+    `/api/admin/event-support/${encodeURIComponent(eventId)}/enroll`,
+    { accessToken: token, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ playerIds, reason: reason.trim(), confirmFreeVirtualEvent }) },
+  );
+}
+
+export function revokeAdminPlayerMedal(token: string, playerId: string, eventId: string, awardId: string, reason: string) {
+  return apiFetch<{ removed: boolean }>("/api/admin/event-support/revoke-medal", {
+    accessToken: token, method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ playerId, eventId, awardId, reason: reason.trim() }),
   });
 }

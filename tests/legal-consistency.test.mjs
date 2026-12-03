@@ -57,11 +57,14 @@ test("legal pages name the publisher, the package and the official contact", asy
 test("no public page carries editorial status wording", async () => {
   const pages = await read("src/content/pages.ts");
   const editorial =
-    /rascunho|borrador|\bdraft\b|não vigente|nao vigente|não aprovad|\bpendente\b|\bpending\b|decisão do responsável|decisión pendiente|owner decision/iu;
+    /rascunho|borrador|\bdraft\b|não vigente|nao vigente|não aprovad|\bpendente\b|\bpending\b(?!\s+payments\b)|decisão do responsável|decisión pendiente|owner decision/iu;
   // Case-sensitive on purpose: the Spanish word "todo" is ordinary copy, the
   // uppercase engineering marker is not.
   const engineeringMarkers = /\bTBD\b|\bTODO\b|\bFIXME\b/u;
 
+  // Payment states are public disclosures, while editorial markers remain forbidden.
+  assert.doesNotMatch("pending payments", editorial);
+  assert.match("pending editorial review", editorial);
   assert.doesNotMatch(pages, editorial);
   assert.doesNotMatch(pages, engineeringMarkers);
 });
