@@ -98,7 +98,8 @@ const publicContentFiles = [
     .filter((entry) => entry.endsWith(".tsx"))
     .map((entry) => `src/components/site/home/${entry}`),
 ];
-const internalStatusLanguage = /\b(?:draft|pending|under validation|in development|planned|roadmap|placeholder|future)\b|rascunho|pendente|em validação|em desenvolvimento|planejado|disponível futuramente|espaço reservado|arte futura|captura final|decisão do responsável|en validación|en desarrollo|planificado/giu;
+// Payment states ("pending payments", "pagamentos pendentes") are billing disclosures, not status.
+const internalStatusLanguage = /\b(?:draft|pending(?!\s+payments)|under validation|in development|planned|roadmap|placeholder|future)\b|rascunho|(?<!pagamentos )pendente|em validação|em desenvolvimento|planejado|disponível futuramente|espaço reservado|arte futura|captura final|decisão do responsável|en validación|en desarrollo|planificado/giu;
 
 for (const relative of publicContentFiles) {
   const content = await readFile(path.join(root, relative), "utf8");
