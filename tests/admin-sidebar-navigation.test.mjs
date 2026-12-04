@@ -18,6 +18,7 @@ test("admin is a left sidebar with working routes, mobile drawer and current-pag
     ["Cadastrar Evento", "/admin/events/create"],
     ["Medalhas", "/admin/medals"],
     ["Entregas", "/admin/deliveries"],
+    ["Comunicados", "/admin/announcements"],
     ["Logs", "/admin/logs"],
   ]) {
     assert.match(sidebar, new RegExp(`label: "${label}"`));
