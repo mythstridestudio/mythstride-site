@@ -22,7 +22,8 @@ const publicSlugs = [
   "third-party-services",
 ];
 const failures = [];
-const publicEngineeringLanguage = /\b(?:draft|pending|under validation|in development|planned|roadmap|placeholder|future)\b|rascunho|pendente|em validação|em desenvolvimento|planejado|disponível futuramente|espaço reservado|arte futura|captura final|decisão do responsável|en validación|en desarrollo|planificado/iu;
+// Payment states ("pending payments", "pagamentos pendentes") are billing disclosures, not status.
+const publicEngineeringLanguage = /\b(?:draft|pending(?!\s+payments)|under validation|in development|planned|roadmap|placeholder|future)\b|rascunho|(?<!pagamentos )pendente|em validação|em desenvolvimento|planejado|disponível futuramente|espaço reservado|arte futura|captura final|decisão do responsável|en validación|en desarrollo|planificado/iu;
 const unsupportedPlatformMarketing = /\b(?:Galaxy S23|raids|sagas)\b/iu;
 
 async function exists(relativePath) {

@@ -36,7 +36,9 @@ test("public marketing reflects the official app release without engineering-sta
     "src/components/site/ModernHomePage.tsx",
     "src/components/site/LocalizedFooter.tsx",
   ];
-  const forbidden = /\b(?:draft|pending|under validation|in development|planned|roadmap|placeholder|future)\b|rascunho|pendente|em validação|em desenvolvimento|planejado|disponível futuramente|espaço reservado|arte futura|captura final|en validación|en desarrollo|planificado/iu;
+  // Payment states are public billing disclosures (see legal-consistency), not
+  // engineering status: "pending payments" / "pagamentos pendentes" stay allowed.
+  const forbidden = /\b(?:draft|pending(?!\s+payments)|under validation|in development|planned|roadmap|placeholder|future)\b|rascunho|(?<!pagamentos )pendente|em validação|em desenvolvimento|planejado|disponível futuramente|espaço reservado|arte futura|captura final|en validación|en desarrollo|planificado/iu;
   for (const file of files) {
     assert.doesNotMatch(await read(file), forbidden, file);
   }
