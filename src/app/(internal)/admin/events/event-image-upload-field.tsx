@@ -7,6 +7,10 @@ import { uploadAdminEventMedia, type EventMediaKind } from "@/lib/api/admin-even
 interface Props {
   accessToken: string;
   kind: EventMediaKind;
+  /** Another upload than the event's own (the announcements' picture). */
+  upload?: (accessToken: string, file: File) => Promise<string>;
+  /** The empty preview's hint, in place of the event's. */
+  emptyHint?: string;
   label: string;
   value: string;
   onChange: (url: string) => void;
@@ -32,7 +36,7 @@ function uploadError(error: unknown): string {
  * in the event form. No image bytes are stored in the site or mobile bundle.
  */
 export default function EventImageUploadField({
-  accessToken, kind, label, value, onChange, onUploadingChange,
+  accessToken, kind, upload, emptyHint, label, value, onChange, onUploadingChange,
 }: Props) {
   const id = useId();
   const [uploading, setUploading] = useState(false);
@@ -53,7 +57,9 @@ export default function EventImageUploadField({
     setUploading(true);
     onUploadingChange(true);
     try {
-      const url = await uploadAdminEventMedia(accessToken, kind, file);
+      const url = upload
+        ? await upload(accessToken, file)
+        : await uploadAdminEventMedia(accessToken, kind, file);
       onChange(url);
     } catch (caught) {
       setError(uploadError(caught));
@@ -78,7 +84,7 @@ export default function EventImageUploadField({
           <img src={value} alt={label} className="max-h-52 w-full object-contain" />
         ) : (
           <p className="px-4 text-center text-xs text-text-muted">
-            {kind === "medal" ? "Medalha com fundo transparente (PNG recomendado)" : "Prévia da arte do evento"}
+            {emptyHint ?? (kind === "medal" ? "Medalha com fundo transparente (PNG recomendado)" : "Prévia da arte do evento")}
           </p>
         )}
       </div>
