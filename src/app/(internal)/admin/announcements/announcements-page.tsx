@@ -3,15 +3,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminWorkspace from "@/components/AdminWorkspace";
+import EventImageUploadField from "../events/event-image-upload-field";
 import { useAuth } from "@/contexts/AuthContext";
 import { isAdminAccessToken } from "@/lib/api/auth";
 import {
   ANNOUNCEMENT_MESSAGE_MAX,
   ANNOUNCEMENT_TITLE_MAX,
+  announcementImageUrl,
   announcementState,
   createAdminAnnouncement,
   listAdminAnnouncements,
   publishAdminAnnouncement,
+  uploadAdminAnnouncementImage,
   withdrawAdminAnnouncement,
   type AdminAnnouncement,
   type AnnouncementState,
@@ -33,11 +36,15 @@ const formatDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—";
 
 /** The same card the player sees after login, so the admin reviews the real shape. */
-function AnnouncementPreview({ titulo, mensagem }: { titulo: string; mensagem: string }) {
+function AnnouncementPreview({ titulo, mensagem, imagem }: { titulo: string; mensagem: string; imagem?: string }) {
   return (
     <div className="rounded-xl border border-gold/50 bg-[#120e0b] p-5 shadow-[0_18px_40px_rgba(0,0,0,.55)]">
       <p className="text-[10px] uppercase tracking-[.24em] text-fiery-orange">Comunicado</p>
       <h3 className="mt-2 break-words font-display text-lg text-gold-bright">{titulo || "Título do comunicado"}</h3>
+      {imagem && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={imagem} alt="" className="mt-3 max-h-56 w-full rounded-lg object-contain" />
+      )}
       <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-text-secondary">
         {mensagem || "A mensagem aparece aqui, do jeito que o jogador vai ler."}
       </p>
@@ -57,6 +64,9 @@ export default function AdminAnnouncementsPage() {
   const [loading, setLoading] = useState(true);
   const [titulo, setTitulo] = useState("");
   const [mensagem, setMensagem] = useState("");
+  // Optional picture (owner, 2026-12-05): its absolute URL once uploaded.
+  const [imagem, setImagem] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -86,7 +96,7 @@ export default function AdminAnnouncementsPage() {
     return <main className="min-h-screen bg-void" />;
   }
 
-  const canSave = titulo.trim().length > 0 && mensagem.trim().length > 0 && busy === null;
+  const canSave = titulo.trim().length > 0 && mensagem.trim().length > 0 && busy === null && !uploading;
   const live = items.find((item) => item.ativo);
 
   const run = async (key: string, action: () => Promise<void>, done: string) => {
@@ -108,9 +118,10 @@ export default function AdminAnnouncementsPage() {
     e.preventDefault();
     if (!canSave) return;
     void run("create", async () => {
-      await createAdminAnnouncement(token, { titulo, mensagem });
+      await createAdminAnnouncement(token, { titulo, mensagem, imagemUrl: imagem || null });
       setTitulo("");
       setMensagem("");
+      setImagem("");
     }, "Rascunho salvo. Ele só aparece para os jogadores depois de publicado.");
   };
 
@@ -157,6 +168,16 @@ export default function AdminAnnouncementsPage() {
                   onChange={(e) => setMensagem(e.target.value)} />
                 <span className="text-right text-[11px] text-text-muted">{mensagem.length}/{ANNOUNCEMENT_MESSAGE_MAX}</span>
               </label>
+              <EventImageUploadField
+                accessToken={token}
+                kind="banner"
+                upload={uploadAdminAnnouncementImage}
+                label="Imagem (opcional)"
+                emptyHint="Sem imagem: o comunicado aparece só com o texto."
+                value={imagem}
+                onChange={setImagem}
+                onUploadingChange={setUploading}
+              />
               <button type="submit" className="button button--primary" disabled={!canSave}>
                 {busy === "create" ? "Salvando..." : "Salvar rascunho"}
               </button>
@@ -166,7 +187,7 @@ export default function AdminAnnouncementsPage() {
             </form>
             <div className="grid content-start gap-2">
               <p className="text-xs text-gold-muted">Prévia (como o jogador vê)</p>
-              <AnnouncementPreview titulo={titulo.trim()} mensagem={mensagem.trim()} />
+              <AnnouncementPreview titulo={titulo.trim()} mensagem={mensagem.trim()} imagem={imagem || undefined} />
             </div>
           </div>
 
@@ -200,6 +221,11 @@ export default function AdminAnnouncementsPage() {
                           </span>
                           <h3 className="break-words font-display text-base text-gold-bright">{item.titulo}</h3>
                         </div>
+                        {item.imagemUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={announcementImageUrl(item.imagemUrl)} alt=""
+                            className="mt-2 max-h-28 rounded-md object-contain" />
+                        )}
                         <p className="mt-2 line-clamp-3 whitespace-pre-line break-words text-sm text-text-secondary">{item.mensagem}</p>
                         <p className="mt-2 text-[11px] text-text-muted">
                           Criado {formatDate(item.criadoEmUtc)} · Publicado {formatDate(item.publicadoEmUtc)}

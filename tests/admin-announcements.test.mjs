@@ -24,3 +24,15 @@ test("announcements page is admin-only, confirms publishing and previews without
   assert.match(page, /<AnnouncementPreview/);
   assert.doesNotMatch(page, /\/lido/);
 });
+
+test("an announcement may carry an optional picture, uploaded to the API", async () => {
+  const api = await source("src/lib/api/admin-announcements.ts");
+  assert.match(api, /"\/api\/comunicados\/admin\/imagem"/);
+  assert.match(api, /imagemUrl\?: string \| null/);
+  assert.match(api, /startsWith\("\/uploads\/announcements\/"\)/);
+  const page = await source("src/app/(internal)/admin/announcements/announcements-page.tsx");
+  assert.match(page, /label="Imagem \(opcional\)"/);
+  assert.match(page, /upload=\{uploadAdminAnnouncementImage\}/);
+  // The picture never blocks saving: only the title and message are required.
+  assert.match(page, /const canSave = titulo\.trim\(\)\.length > 0 && mensagem\.trim\(\)\.length > 0 && busy === null && !uploading;/);
+});
