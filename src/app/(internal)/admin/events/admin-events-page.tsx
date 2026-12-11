@@ -19,6 +19,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   activateAdminEvent,
   cancelAdminEvent,
+  deleteAdminEvent,
   createAdminEvent,
   createAdminEventMedal,
   createEventReward,
@@ -82,7 +83,7 @@ import CertificatesPanel from "./certificates-panel";
 
 type EventTab = "auto-enrollment" | "participants" | "lifecycle" | "rewards" | "codes" | "registration" | "certificates" | "results";
 
-type LifecycleAction = "publicar" | "ativar" | "finalizar" | "cancelar";
+type LifecycleAction = "publicar" | "ativar" | "finalizar" | "cancelar" | "excluir";
 
 // Keys mirror the StatusEvento enum, which the API serializes as numbers.
 const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
@@ -153,6 +154,20 @@ const LIFECYCLE_ACTIONS: {
       EVENT_STATUS.published,
       EVENT_STATUS.active,
       EVENT_STATUS.processing,
+    ],
+    destructive: true,
+  },
+  {
+    action: "excluir",
+    label: "Excluir prova",
+    running: "Excluindo...",
+    description:
+      "Apaga a prova de vez, com códigos, recompensas e medalha. Só funciona se nenhum jogador entrou; se alguém já participou, use Cancelar.",
+    allowedFrom: [
+      EVENT_STATUS.draft,
+      EVENT_STATUS.published,
+      EVENT_STATUS.active,
+      EVENT_STATUS.cancelled,
     ],
     destructive: true,
   },
@@ -275,6 +290,12 @@ function describeApiError(caught: unknown, fallback: string) {
         LAUNCH_MISSING_LABELS[String(key)] ?? String(key),
       );
       return `O evento ainda não pode ir ao ar. Falta: ${missing.join(", ")}.`;
+    }
+    if (body.code === "event.has_players") {
+      const participants = Number((body.args as { participants?: unknown } | undefined)?.participants ?? 0);
+      return participants > 0
+        ? `Esta prova já tem ${participants} participante${participants === 1 ? "" : "s"} e não pode ser excluída. Use "Cancelar prova".`
+        : 'Esta prova já tem registros de jogadores e não pode ser excluída. Use "Cancelar prova".';
     }
     if (body.code === "event.invalid_transition") {
       const status = String(body.args?.status ?? "");
@@ -1054,7 +1075,22 @@ export default function AdminEventsPage() {
       ativar: "Prova ativada. A janela de corrida está aberta.",
       finalizar: "Prova finalizada. As recompensas foram entregues aos elegíveis.",
       cancelar: "Prova cancelada e desativada.",
+      excluir: "Prova excluída.",
     };
+
+    if (action === "excluir") {
+      try {
+        await deleteAdminEvent(token, selectedId);
+        newEvent();
+        await loadEvents(token);
+        setMessage(successMessages.excluir);
+      } catch (caught) {
+        setPanelError(describeApiError(caught, "Não foi possível excluir a prova."));
+      } finally {
+        setLifecycleRunning(null);
+      }
+      return;
+    }
 
     try {
       if (action === "publicar") {
