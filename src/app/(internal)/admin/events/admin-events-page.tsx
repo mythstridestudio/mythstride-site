@@ -32,6 +32,8 @@ import {
   getOfficialParticipantSummary,
   importOfficialParticipants,
   listAdminEvents,
+  listRewardItemCatalog,
+  type RewardCatalogItem,
   listEventResults,
   listOfficialParticipants,
   publishAdminEvent,
@@ -157,15 +159,41 @@ const LIFECYCLE_ACTIONS: {
 ];
 
 // Free-text on the API, but constrained here to the documented vocabulary.
-const REWARD_TYPES = ["Trofeu", "Item", "Skin", "Titulo", "Moeda"] as const;
+// Only cosmetic rewards pick a type; currency and item rewards derive it.
+const COSMETIC_REWARD_TYPES = ["Trofeu", "Skin", "Titulo"] as const;
 const REWARD_RARITIES = ["Comum", "Raro", "Epico", "Lendario", "Mitico"] as const;
 
 const REWARD_DELIVERY_LABELS: Record<RewardDelivery, string> = {
-  0: "Nenhuma (apenas cosmética)",
+  0: "Só cosmético (troféu, skin, título)",
   1: "XP",
   2: "Gold",
-  3: "Diamonds",
+  3: "Diamantes",
   4: "Item do inventário",
+};
+
+// What the admin picks first, most common first.
+const REWARD_DELIVERY_ORDER: RewardDelivery[] = [3, 2, 1, 4, 0];
+
+const CURRENCY_NAMES: Partial<Record<RewardDelivery, string>> = {
+  1: "XP",
+  2: "Gold",
+  3: "Diamantes",
+};
+
+const LAUNCH_MISSING_LABELS: Record<string, string> = {
+  goal: "meta de distância",
+  image: "imagem do evento",
+  medal_image: "arte da medalha cadastrada",
+};
+
+// API status names (args.status), not the numeric EVENT_STATUS.
+const TRANSITION_STATUS_LABELS: Record<string, string> = {
+  Draft: "rascunho",
+  Published: "publicado",
+  Active: "ativo",
+  Processing: "em processamento",
+  Completed: "concluído",
+  Cancelled: "cancelado",
 };
 
 const GUID_PATTERN =
@@ -196,7 +224,7 @@ const emptyReward: RewardFormState = {
   bonusDanoBoss: "",
   exclusivaEvento: true,
   ativa: true,
-  tipoEntrega: 0,
+  tipoEntrega: 3,
   quantidade: "",
   itemBaseId: "",
 };
@@ -221,15 +249,37 @@ const emptyCodeForm: CodeFormState = {
  */
 function describeApiError(caught: unknown, fallback: string) {
   if (!(caught instanceof ApiError)) return fallback;
-  if (typeof caught.body === "string" && caught.body.trim()) {
-    return caught.body.trim();
+  let raw = caught.body;
+  // Problem responses are application/problem+json, which apiFetch reads as
+  // text: parse them here so the admin never sees raw JSON.
+  if (typeof raw === "string" && raw.trim().startsWith("{")) {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      // Not JSON after all: shown as text below.
+    }
   }
-  if (caught.body && typeof caught.body === "object") {
-    const body = caught.body as {
+  if (typeof raw === "string" && raw.trim()) {
+    return raw.trim();
+  }
+  if (raw && typeof raw === "object") {
+    const body = raw as {
+      code?: string;
+      args?: { missing?: unknown; status?: unknown };
       mensagem?: string;
       message?: string;
       title?: string;
     };
+    if (body.code === "event.not_ready_for_launch" && Array.isArray(body.args?.missing)) {
+      const missing = body.args.missing.map((key) =>
+        LAUNCH_MISSING_LABELS[String(key)] ?? String(key),
+      );
+      return `O evento ainda não pode ir ao ar. Falta: ${missing.join(", ")}.`;
+    }
+    if (body.code === "event.invalid_transition") {
+      const status = String(body.args?.status ?? "");
+      return `Essa ação não vale para um evento ${TRANSITION_STATUS_LABELS[status] ?? status}.`.trim();
+    }
     return body.mensagem ?? body.message ?? body.title ?? fallback;
   }
   return fallback;
@@ -505,6 +555,10 @@ export default function AdminEventsPage() {
   const [rewardsLoading, setRewardsLoading] = useState(false);
   const [rewardDraft, setRewardDraft] = useState<RewardFormState>(emptyReward);
   const [rewardSaving, setRewardSaving] = useState(false);
+  // null = not loaded yet; [] after a failure falls back to typing the id.
+  const [rewardItems, setRewardItems] = useState<RewardCatalogItem[] | null>(null);
+  const [rewardItemsFailed, setRewardItemsFailed] = useState(false);
+  const rewardItemsRequested = useRef(false);
   const [confirmingRewardId, setConfirmingRewardId] = useState<string | null>(null);
   const [codeForm, setCodeForm] = useState<CodeFormState>(emptyCodeForm);
   const [generatingCodes, setGeneratingCodes] = useState(false);
@@ -526,6 +580,18 @@ export default function AdminEventsPage() {
     rewardDraft.tipoEntrega === REWARD_DELIVERY.gold ||
     rewardDraft.tipoEntrega === REWARD_DELIVERY.diamonds;
   const rewardNeedsItem = rewardDraft.tipoEntrega === REWARD_DELIVERY.item;
+  // "50 Diamantes" or the item's name, used when the admin leaves Nome empty.
+  const rewardSuggestedName = (() => {
+    if (rewardNeedsQuantity) {
+      const amount = Number(rewardDraft.quantidade);
+      const currency = CURRENCY_NAMES[rewardDraft.tipoEntrega];
+      return amount > 0 && currency ? `${amount} ${currency}` : "";
+    }
+    if (rewardNeedsItem) {
+      return rewardItems?.find((item) => item.id === rewardDraft.itemBaseId)?.name ?? "";
+    }
+    return "";
+  })();
 
   const loadEvents = useCallback(async (accessToken: string) => {
     setLoading(true);
@@ -677,6 +743,20 @@ export default function AdminEventsPage() {
     const timer = window.setTimeout(() => {
       if (eventTab === "rewards") {
         void loadRewards(token, selectedId);
+        if (!rewardItemsRequested.current) {
+          rewardItemsRequested.current = true;
+          listRewardItemCatalog(token)
+            .then((items) => {
+              setRewardItems(
+                [...items].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")),
+              );
+              setRewardItemsFailed(false);
+            })
+            .catch(() => {
+              setRewardItems([]);
+              setRewardItemsFailed(true);
+            });
+        }
       }
       if (eventTab === "results") {
         void loadResults(token, selectedId);
@@ -1017,34 +1097,33 @@ export default function AdminEventsPage() {
   const saveReward = async () => {
     if (!token || !selectedId) return;
 
-    const nome = rewardDraft.nome.trim();
     const quantidade = rewardDraft.quantidade ? Number(rewardDraft.quantidade) : null;
     const itemBaseId = rewardDraft.itemBaseId.trim();
+    const selectedItem = rewardItems?.find((item) => item.id === itemBaseId);
+    const nome = rewardDraft.nome.trim() || rewardSuggestedName;
 
     setPanelMessage(null);
     setPanelError(null);
 
-    if (!nome) {
-      setPanelError("Informe o nome da recompensa.");
-      return;
-    }
     if (rewardNeedsQuantity && (!quantidade || quantidade <= 0)) {
-      setPanelError(
-        "Entregas de XP, Gold ou Diamonds exigem uma quantidade maior que zero.",
-      );
+      setPanelError("Informe quanto o jogador ganha (maior que zero).");
       return;
     }
     if (rewardNeedsItem && !GUID_PATTERN.test(itemBaseId)) {
-      setPanelError("Entrega de item exige o ID do item base no formato GUID.");
+      setPanelError("Escolha qual item o jogador ganha.");
+      return;
+    }
+    if (!nome) {
+      setPanelError("Informe o nome da recompensa.");
       return;
     }
 
     const request: SaveEventRewardRequest = {
       nome,
       descricao: nullable(rewardDraft.descricao),
-      tipo: rewardDraft.tipo,
+      tipo: rewardNeedsQuantity ? "Moeda" : rewardNeedsItem ? "Item" : rewardDraft.tipo,
       raridade: rewardDraft.raridade,
-      imagemUrl: nullable(rewardDraft.imagemUrl),
+      imagemUrl: nullable(rewardDraft.imagemUrl) ?? selectedItem?.imageUrl ?? null,
       bonusXpPercentual: rewardDraft.bonusXpPercentual
         ? Number(rewardDraft.bonusXpPercentual)
         : null,
@@ -2136,135 +2215,171 @@ export default function AdminEventsPage() {
                     <h3 className="font-display text-xl">Nova recompensa</h3>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field
-                      label="Nome"
-                      required
-                      value={rewardDraft.nome}
-                      onChange={(value) => updateReward("nome", value)}
-                    />
-                    <Field
-                      label="Imagem (URL)"
-                      type="url"
-                      value={rewardDraft.imagemUrl}
-                      onChange={(value) => updateReward("imagemUrl", value)}
-                    />
-                    <label className="grid gap-2 sm:col-span-2">
-                      <span className="text-xs uppercase tracking-[0.2em] text-gold-muted">
-                        Descrição
-                      </span>
-                      <textarea
-                        className="myth-input min-h-20"
-                        value={rewardDraft.descricao}
-                        onChange={(event) =>
-                          updateReward("descricao", event.target.value)
-                        }
-                      />
-                    </label>
                     <SelectField
-                      label="Tipo"
-                      value={rewardDraft.tipo}
-                      onChange={(value) => updateReward("tipo", value)}
-                    >
-                      {REWARD_TYPES.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </SelectField>
-                    <SelectField
-                      label="Raridade"
-                      value={rewardDraft.raridade}
-                      onChange={(value) => updateReward("raridade", value)}
-                    >
-                      {REWARD_RARITIES.map((rarity) => (
-                        <option key={rarity} value={rarity}>
-                          {rarity}
-                        </option>
-                      ))}
-                    </SelectField>
-                    <SelectField
-                      label="Forma de entrega"
+                      label="O que o jogador ganha"
                       value={String(rewardDraft.tipoEntrega)}
                       onChange={(value) =>
                         updateReward("tipoEntrega", Number(value) as RewardDelivery)
                       }
                     >
-                      {(
-                        Object.entries(REWARD_DELIVERY_LABELS) as [string, string][]
-                      ).map(([value, label]) => (
+                      {REWARD_DELIVERY_ORDER.map((value) => (
                         <option key={value} value={value}>
-                          {label}
+                          {REWARD_DELIVERY_LABELS[value]}
                         </option>
                       ))}
                     </SelectField>
                     {rewardNeedsQuantity && (
                       <Field
-                        label="Quantidade"
+                        label={`Quantidade de ${CURRENCY_NAMES[rewardDraft.tipoEntrega] ?? ""}`}
                         type="number"
                         min="1"
                         step="1"
                         required
+                        placeholder="Ex.: 50"
                         value={rewardDraft.quantidade}
                         onChange={(value) => updateReward("quantidade", value)}
                       />
                     )}
-                    {rewardNeedsItem && (
-                      <Field
-                        label="ID do item base (GUID)"
-                        required
-                        value={rewardDraft.itemBaseId}
-                        onChange={(value) => updateReward("itemBaseId", value)}
-                      />
+                    {rewardNeedsItem &&
+                      (rewardItems && rewardItems.length > 0 ? (
+                        <SelectField
+                          label="Qual item"
+                          value={rewardDraft.itemBaseId}
+                          onChange={(value) => updateReward("itemBaseId", value)}
+                        >
+                          <option value="">Escolha um item…</option>
+                          {rewardItems.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.name}
+                              {item.rarity ? ` · ${item.rarity}` : ""}
+                            </option>
+                          ))}
+                        </SelectField>
+                      ) : (
+                        <Field
+                          label={
+                            rewardItems === null
+                              ? "Carregando itens…"
+                              : "ID do item base (GUID)"
+                          }
+                          required
+                          disabled={rewardItems === null}
+                          value={rewardDraft.itemBaseId}
+                          onChange={(value) => updateReward("itemBaseId", value)}
+                        />
+                      ))}
+                    {rewardDraft.tipoEntrega === REWARD_DELIVERY.none && (
+                      <SelectField
+                        label="Tipo de cosmético"
+                        value={rewardDraft.tipo}
+                        onChange={(value) => updateReward("tipo", value)}
+                      >
+                        {COSMETIC_REWARD_TYPES.map((type) => (
+                          <option key={type} value={type}>
+                            {type === "Trofeu" ? "Troféu" : type === "Titulo" ? "Título" : type}
+                          </option>
+                        ))}
+                      </SelectField>
                     )}
                     <Field
-                      label="Bônus de XP (%)"
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={rewardDraft.bonusXpPercentual}
-                      onChange={(value) => updateReward("bonusXpPercentual", value)}
+                      label="Nome exibido"
+                      required={!rewardSuggestedName}
+                      placeholder={rewardSuggestedName || "Ex.: Troféu do Evento Surpresa"}
+                      value={rewardDraft.nome}
+                      onChange={(value) => updateReward("nome", value)}
                     />
-                    <Field
-                      label="Bônus de dano no chefe"
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={rewardDraft.bonusDanoBoss}
-                      onChange={(value) => updateReward("bonusDanoBoss", value)}
-                    />
-                    <label className="flex items-center gap-3 border border-gold-dim/25 bg-void/45 px-4 py-3">
-                      <input
-                        type="checkbox"
-                        checked={rewardDraft.exclusivaEvento}
-                        onChange={(event) =>
-                          updateReward("exclusivaEvento", event.target.checked)
-                        }
-                      />
-                      <span className="text-sm text-text-secondary">
-                        Exclusiva do evento
-                      </span>
-                    </label>
-                    <label className="flex items-center gap-3 border border-gold-dim/25 bg-void/45 px-4 py-3">
-                      <input
-                        type="checkbox"
-                        checked={rewardDraft.ativa}
-                        onChange={(event) => updateReward("ativa", event.target.checked)}
-                      />
-                      <span className="text-sm text-text-secondary">
-                        Recompensa ativa
-                      </span>
-                    </label>
                   </div>
-                  {rewardNeedsItem && (
+                  {rewardSuggestedName && !rewardDraft.nome.trim() && (
                     <p className="mt-3 text-xs leading-relaxed text-text-muted">
-                      A entrega de item exige o identificador de um item base já
-                      existente no catálogo. Não há busca por nome disponível na API.
+                      Sem nome, a recompensa aparece como “{rewardSuggestedName}”.
                     </p>
                   )}
+                  {rewardNeedsItem && rewardItemsFailed && (
+                    <p className="mt-3 text-xs leading-relaxed text-text-muted">
+                      Não foi possível carregar o catálogo de itens. Informe o ID
+                      (GUID) do item base manualmente.
+                    </p>
+                  )}
+
+                  <details className="mt-4 border border-gold-dim/20 bg-void/30 px-4 py-3">
+                    <summary className="cursor-pointer text-xs uppercase tracking-[0.2em] text-gold-muted">
+                      Opções avançadas
+                    </summary>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                      <Field
+                        label="Imagem (URL)"
+                        type="url"
+                        placeholder={rewardNeedsItem ? "Usa a imagem do item" : undefined}
+                        value={rewardDraft.imagemUrl}
+                        onChange={(value) => updateReward("imagemUrl", value)}
+                      />
+                      <SelectField
+                        label="Raridade"
+                        value={rewardDraft.raridade}
+                        onChange={(value) => updateReward("raridade", value)}
+                      >
+                        {REWARD_RARITIES.map((rarity) => (
+                          <option key={rarity} value={rarity}>
+                            {rarity}
+                          </option>
+                        ))}
+                      </SelectField>
+                      <label className="grid gap-2 sm:col-span-2">
+                        <span className="text-xs uppercase tracking-[0.2em] text-gold-muted">
+                          Descrição
+                        </span>
+                        <textarea
+                          className="myth-input min-h-20"
+                          value={rewardDraft.descricao}
+                          onChange={(event) =>
+                            updateReward("descricao", event.target.value)
+                          }
+                        />
+                      </label>
+                      <Field
+                        label="Bônus de XP (%)"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={rewardDraft.bonusXpPercentual}
+                        onChange={(value) => updateReward("bonusXpPercentual", value)}
+                      />
+                      <Field
+                        label="Bônus de dano no chefe"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={rewardDraft.bonusDanoBoss}
+                        onChange={(value) => updateReward("bonusDanoBoss", value)}
+                      />
+                      <label className="flex items-center gap-3 border border-gold-dim/25 bg-void/45 px-4 py-3">
+                        <input
+                          type="checkbox"
+                          checked={rewardDraft.exclusivaEvento}
+                          onChange={(event) =>
+                            updateReward("exclusivaEvento", event.target.checked)
+                          }
+                        />
+                        <span className="text-sm text-text-secondary">
+                          Exclusiva do evento
+                        </span>
+                      </label>
+                      <label className="flex items-center gap-3 border border-gold-dim/25 bg-void/45 px-4 py-3">
+                        <input
+                          type="checkbox"
+                          checked={rewardDraft.ativa}
+                          onChange={(event) => updateReward("ativa", event.target.checked)}
+                        />
+                        <span className="text-sm text-text-secondary">
+                          Recompensa ativa
+                        </span>
+                      </label>
+                    </div>
+                  </details>
                   <button
                     type="button"
                     className="button button--primary mt-4 w-full"
-                    disabled={rewardSaving || !rewardDraft.nome.trim()}
+                    disabled={rewardSaving}
                     onClick={() => void saveReward()}
                   >
                     <CheckIcon className="h-4 w-4" />

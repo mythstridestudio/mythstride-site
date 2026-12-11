@@ -435,6 +435,19 @@ export function getAdminEventDetails(accessToken: string, eventId: string) {
   return apiFetch<AdminEventDetails>(`/api/Eventos/${eventId}`, { accessToken });
 }
 
+/** An item an event reward can deliver (the purchasable catalog). */
+export interface RewardCatalogItem {
+  id: string;
+  name: string;
+  rarity?: string | null;
+  slot?: string | null;
+  imageUrl?: string | null;
+}
+
+export function listRewardItemCatalog(accessToken: string) {
+  return apiFetch<RewardCatalogItem[]>("/api/shop/items", { accessToken });
+}
+
 export function createEventReward(
   accessToken: string,
   eventId: string,
