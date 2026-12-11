@@ -360,6 +360,17 @@ export function activateAdminEvent(accessToken: string, eventId: string) {
   });
 }
 
+/**
+ * Deletes the event for good. The API refuses (409 event.has_players) once
+ * any player has a record in it; such an event can only be cancelled.
+ */
+export function deleteAdminEvent(accessToken: string, eventId: string) {
+  return apiFetch<unknown>(`/api/Eventos/${eventId}`, {
+    method: "DELETE",
+    accessToken,
+  });
+}
+
 export function cancelAdminEvent(accessToken: string, eventId: string) {
   return apiFetch<unknown>(`/api/Eventos/${eventId}/cancelar`, {
     method: "POST",
