@@ -9,6 +9,7 @@ import {
   type PageSlug,
 } from "@/content/pages";
 import { siteCopy } from "@/content/site";
+import { serializeStructuredData } from "@/lib/structured-data";
 import { getLocalizedText, localePath, type PublicLocale } from "@/lib/locales";
 
 type LocalizedContentPageProps = {
@@ -27,6 +28,23 @@ export function LocalizedContentPage({
 
   return (
     <>
+      {slug === "faq" ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeStructuredData({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              inLanguage: locale,
+              mainEntity: content.sections.map((section) => ({
+                "@type": "Question",
+                name: section.title,
+                acceptedAnswer: { "@type": "Answer", text: section.paragraphs.join(" ") },
+              })),
+            }),
+          }}
+        />
+      ) : null}
       <a className="skip-link" href="#main-content">
         {copy.skip}
       </a>
