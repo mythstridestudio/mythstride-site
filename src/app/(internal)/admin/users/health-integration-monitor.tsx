@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { describeIneligibility, getAdminHealthMonitor, type AdminHealthMonitor } from "@/lib/api/admin-players";
 
+const REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
 export default function HealthIntegrationMonitor({ token }: { token: string }) {
   const [days, setDays] = useState(30);
   const [revision, setRevision] = useState(0);
@@ -12,6 +14,7 @@ export default function HealthIntegrationMonitor({ token }: { token: string }) {
 
   useEffect(() => {
     let stopped = false;
+    let timer: number;
     async function load() {
       setLoading(true);
       try {
@@ -22,10 +25,11 @@ export default function HealthIntegrationMonitor({ token }: { token: string }) {
       } finally {
         if (!stopped) {
           setLoading(false);
+          timer = window.setTimeout(() => void load(), REFRESH_INTERVAL_MS);
         }
       }
     }
-    const timer = window.setTimeout(() => void load(), 0);
+    timer = window.setTimeout(() => void load(), 0);
     return () => { stopped = true; window.clearTimeout(timer); };
   }, [token, days, revision]);
 
@@ -34,7 +38,7 @@ export default function HealthIntegrationMonitor({ token }: { token: string }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="health-monitor-title" className="font-display text-xl text-gold-bright">Central de integrações de saúde</h2>
-          <p className="text-sm text-text-secondary">Detecta atividades bloqueadas, origens desconhecidas e jogadores afetados. Os dados são consultados ao abrir o painel, mudar o período ou clicar em Atualizar.</p>
+          <p className="text-sm text-text-secondary">Detecta atividades bloqueadas, origens desconhecidas e jogadores afetados. Consulta ao abrir o painel, mudar o período ou clicar em Atualizar. Atualização automática a cada 6 horas enquanto estiver aberto.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <select aria-label="Período da central" className="myth-input" value={days} onChange={(e) => { setData(null); setDays(Number(e.target.value)); }}>
