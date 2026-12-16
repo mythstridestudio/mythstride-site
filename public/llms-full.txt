@@ -1,0 +1,28 @@
+# MythStride — product overview
+
+> Official product reference. For the latest availability, eligibility rules, event details and terms, consult the app and linked official pages.
+
+## English
+
+MythStride is a running and fitness RPG set in the dark-fantasy world of Elyndor. It is published by MythStride Studio for compatible iOS and Android devices. Eligible real-world runs contribute to experience points (XP), levels, quests, boss battles, equipment, achievements and other game progression. Players can join groups, follow rankings and take part in virtual running challenges. Individual activity and reward eligibility depend on game rules; imported activities are not necessarily eligible for every reward or competition.
+
+Selected events may offer digital medals or optional physical medals. Physical medal availability, price, shipping and participation requirements depend on the specific event. See the event details before registering. Digital purchases are made through the official app stores, subject to availability. Aethron is an AI narrative companion, not a medical professional or running coach. Supported watch and activity-import options depend on the platform and account; consult the in-app integrations panel. New Strava connections are currently restricted; existing connections may remain available. Garmin Connect availability and eligible uses depend on account and applicable integration rules.
+
+## Português (Brasil)
+
+MythStride é um RPG de corrida e atividade física ambientado no mundo de fantasia sombria de Elyndor, publicado pelo MythStride Studio para dispositivos iOS e Android compatíveis. Corridas reais elegíveis geram experiência (XP), níveis, missões, batalhas contra chefes, equipamentos, conquistas e progressão. O jogador pode participar de grupos, rankings e desafios de corrida virtual. Atividades importadas não necessariamente contam para todas as recompensas ou competições; aplicam-se as regras de elegibilidade.
+
+Eventos específicos podem oferecer medalhas digitais ou medalhas físicas opcionais. Disponibilidade, preço, frete e condições de participação dependem do evento. Compras digitais são feitas pelas lojas oficiais, conforme disponibilidade. Aethron é um companheiro narrativo de IA, não um treinador ou profissional de saúde. Consulte o painel de integrações do aplicativo para opções de relógio e importação de atividades compatíveis com sua conta. Novas conexões do Strava estão restritas; conexões existentes podem continuar disponíveis. A disponibilidade e os usos elegíveis do Garmin Connect dependem da conta e das regras da integração.
+
+## Español
+
+MythStride es un RPG de carrera y actividad física ambientado en el mundo de fantasía oscura de Elyndor, publicado por MythStride Studio para dispositivos iOS y Android compatibles. Las carreras reales elegibles aportan experiencia (XP), niveles, misiones, batallas contra jefes, equipamiento, logros y progreso. Los jugadores pueden participar en grupos, clasificaciones y desafíos de carrera virtual. Las actividades importadas no necesariamente cuentan para todas las recompensas o competiciones; se aplican las reglas de elegibilidad.
+
+Algunos eventos pueden ofrecer medallas digitales o medallas físicas opcionales. La disponibilidad, el precio, el envío y las condiciones de participación dependen del evento. Las compras digitales se realizan mediante las tiendas oficiales, según disponibilidad. Aethron es un compañero narrativo de IA, no un entrenador ni un profesional sanitario. Consulta el panel de integraciones para conocer las opciones de reloj e importación disponibles para tu cuenta. Las nuevas conexiones con Strava están restringidas; las existentes pueden seguir disponibles. La disponibilidad y los usos elegibles de Garmin Connect dependen de la cuenta y las reglas de integración.
+
+## Official links
+
+- [Website](https://playmythstride.com/)
+- [Google Play](https://play.google.com/store/apps/details?id=com.playmythstride.mythstride)
+- [App Store](https://apps.apple.com/app/id6823412625)
+- [Localized pages and support](https://playmythstride.com/llms.txt)
