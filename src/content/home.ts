@@ -243,7 +243,7 @@ const ptBR: HomeCopy = {
     steps: [
       {
         title: "Corra",
-        body: "Registre a atividade pelo aplicativo ou traga a corrida do Strava.",
+        body: "Registre a atividade pelo aplicativo ou importe uma corrida por uma integração disponível.",
         metric: "7,4 km",
       },
       {
@@ -494,7 +494,7 @@ const ptBR: HomeCopy = {
       { name: "Android", status: "Disponível no Google Play" },
       { name: "iOS", status: "Disponível na App Store" },
       { name: "Wear OS", status: "Acompanha a corrida no pulso" },
-      { name: "Strava", status: "Conexão opcional, ativada por você" },
+      { name: "Strava", status: "Conexões existentes; novas conexões restritas" },
     ],
     link: "Ver todas as integrações",
   },
@@ -552,7 +552,7 @@ const ptBR: HomeCopy = {
       {
         question: "Em quais dispositivos posso jogar?",
         answer:
-          "Em dispositivos iOS e Android compatíveis. A experiência para Wear OS complementa o aplicativo durante a corrida, e o Strava pode ser conectado de forma opcional.",
+          "Em dispositivos iOS e Android compatíveis. A experiência para Wear OS complementa o aplicativo durante a corrida, e o painel de integrações mostra as opções disponíveis para a sua conta.",
       },
       {
         question: "Aethron é um treinador?",
@@ -608,7 +608,7 @@ const en: HomeCopy = {
     steps: [
       {
         title: "Run",
-        body: "Record the activity in the app, or bring the run in from Strava.",
+        body: "Record the activity in the app, or import a run through an available integration.",
         metric: "7.4 km",
       },
       {
@@ -859,7 +859,7 @@ const en: HomeCopy = {
       { name: "Android", status: "Available on Google Play" },
       { name: "iOS", status: "Available on the App Store" },
       { name: "Wear OS", status: "Follows the run on your wrist" },
-      { name: "Strava", status: "Optional connection, enabled by you" },
+      { name: "Strava", status: "Existing connections; new connections restricted" },
     ],
     link: "See all integrations",
   },
@@ -917,7 +917,7 @@ const en: HomeCopy = {
       {
         question: "Which devices can I play on?",
         answer:
-          "Compatible iOS and Android devices. The Wear OS experience complements the app during a run, and Strava can be connected optionally.",
+          "Compatible iOS and Android devices. The Wear OS experience complements the app during a run, and the integrations panel shows the options available for your account.",
       },
       {
         question: "Is Aethron a coach?",
@@ -973,7 +973,7 @@ const es: HomeCopy = {
     steps: [
       {
         title: "Corre",
-        body: "Registra la actividad en la aplicación o trae la carrera desde Strava.",
+        body: "Registra la actividad en la aplicación o importa una carrera mediante una integración disponible.",
         metric: "7,4 km",
       },
       {
@@ -1224,7 +1224,7 @@ const es: HomeCopy = {
       { name: "Android", status: "Disponible en Google Play" },
       { name: "iOS", status: "Disponible en App Store" },
       { name: "Wear OS", status: "Acompaña la carrera en tu muñeca" },
-      { name: "Strava", status: "Conexión opcional, activada por ti" },
+      { name: "Strava", status: "Conexiones existentes; nuevas conexiones restringidas" },
     ],
     link: "Ver todas las integraciones",
   },
@@ -1282,7 +1282,7 @@ const es: HomeCopy = {
       {
         question: "¿En qué dispositivos puedo jugar?",
         answer:
-          "En dispositivos iOS y Android compatibles. La experiencia para Wear OS complementa la aplicación durante la carrera, y Strava se puede conectar de forma opcional.",
+          "En dispositivos iOS y Android compatibles. La experiencia para Wear OS complementa la aplicación durante la carrera, y el panel de integraciones muestra las opciones disponibles para tu cuenta.",
       },
       {
         question: "¿Aethron es un entrenador?",
