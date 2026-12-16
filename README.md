@@ -1,7 +1,7 @@
 # MythStride website
 
-Official static website for MythStride: a dark-fantasy running RPG preparing
-for an Android closed beta.
+Official static website for MythStride: a dark-fantasy running RPG available
+on iOS and Android.
 
 The launch site supports Brazilian Portuguese, English and Spanish at stable,
 server-rendered routes:
@@ -55,13 +55,20 @@ not shipped in the static artifact.
 
 ## Content and legal safety
 
-Product availability comes only from
-`src/config/product-status.ts`. Legal owner-controlled values come only from
-`src/config/legal.ts`. Draft legal and support pages visibly identify
-themselves as drafts and are emitted with `noindex,nofollow`.
+Keep product availability, integrations, purchases and eligibility descriptions
+consistent with the released app and approved public terms. Internal routes
+must retain their indexing restrictions. Do not publish unverified claims.
 
-Do not add active download, store, purchase, deletion or support actions until
-the corresponding product and operational dependencies are approved.
+## Search and AI discovery
+
+`public/llms.txt` and `public/llms-full.txt` are exported at the site root.
+Keep their store links, availability and event conditions synchronized with
+visible public content. The existing robots and sitemap routes control crawling
+and discovery; llms.txt is an optional reference, not a ranking guarantee.
+After deployment, verify the two text files return HTTP 200, inspect the three
+localized home and FAQ URLs in Google Search Console, and resubmit the sitemap
+in Google and Bing webmaster tools. Do not change training crawler policy or
+add IndexNow keys without a deliberate owner decision.
 
 See:
 
