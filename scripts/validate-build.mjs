@@ -41,6 +41,8 @@ const requiredArtifacts = [
   "404.html",
   "robots.txt",
   "sitemap.xml",
+  "llms.txt",
+  "llms-full.txt",
   "manifest.webmanifest",
   "login/index.html",
   "dashboard/index.html",
@@ -163,6 +165,23 @@ for (const file of await collectHtml(out)) {
   }
 }
 
+// The LLM discovery files must ship at the public root with valid local targets.
+for (const name of ["llms.txt", "llms-full.txt"]) {
+  if (!(await exists(name))) continue;
+  const content = await readFile(path.join(out, name), "utf8");
+  if (!content.startsWith("# MythStride")) failures.push(name + ": missing product heading");
+  if (/closed beta|beta fechado|beta cerrada/i.test(content)) failures.push(name + ": stale availability");
+  for (const locale of locales) {
+    if (name === "llms.txt" && !content.includes("https://playmythstride.com/" + locale + "/")) {
+      failures.push(name + ": missing locale " + locale);
+    }
+  }
+  for (const match of content.matchAll(/\]\((https:\/\/playmythstride\.com\/[^)]+)\)/g)) {
+    const pathname = new URL(match[1]).pathname;
+    const target = pathname.slice(1) + (pathname.endsWith("/") ? "index.html" : "");
+    if (!(await exists(target))) failures.push(name + ": broken local URL " + pathname);
+  }
+}
 const sitemap = await readFile(path.join(out, "sitemap.xml"), "utf8");
 for (const slug of publicSlugs) {
   if (!sitemap.includes(`/${slug}/`)) {
