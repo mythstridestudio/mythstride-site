@@ -1,9 +1,11 @@
 import type { PublicLocale } from "@/lib/locales";
+import { guidePages, guideSlugs } from "@/content/guides";
 
 export const pageSlugs = [
   "features", "how-it-works", "aethron", "wear-os", "events", "community",
   "closed-beta", "faq", "support", "privacy", "terms", "delete-account",
   "community-guidelines", "purchases", "ai-transparency", "third-party-services",
+  ...guideSlugs,
 ] as const;
 
 export const publicPageSlugs = pageSlugs;
@@ -42,6 +44,7 @@ export function getPageContent(slug: PageSlug, locale: PublicLocale) {
 
 const pages: Record<PublicLocale, Record<PageSlug, LocalizedPageContent>> = {
   "pt-BR": {
+    ...guidePages["pt-BR"],
     features: {
       eyebrow: "MYTHSTRIDE", title: "Corrida, progressão e fantasia no mesmo caminho.",
       seoTitle: "Recursos do MythStride | Corrida e progressão de RPG",
@@ -254,6 +257,7 @@ const pages: Record<PublicLocale, Record<PageSlug, LocalizedPageContent>> = {
     },
   },
   en: {
+    ...guidePages.en,
     features: { eyebrow: "MYTHSTRIDE", title: "Running, progression, and fantasy on the same path.", seoTitle: "MythStride features | Running and RPG progression", summary: "Discover how real activity becomes growth, battles, and identity in Elyndor.", sections: [
       { title: "Runs become progress", paragraphs: ["Track activities and turn eligible distance into progress within MythStride."], bullets: ["Activity tracking", "Distance, duration, and pace", "Progression based on eligible activities", "Integrity safeguards"] },
       { title: "Face bosses", paragraphs: ["Your distance contributes directly to battles against Elyndor's creatures and connects every run to RPG progression."] },
@@ -425,6 +429,7 @@ const pages: Record<PublicLocale, Record<PageSlug, LocalizedPageContent>> = {
     },
   },
   es: {
+    ...guidePages.es,
     features: { eyebrow: "MYTHSTRIDE", title: "Carrera, progreso y fantasía en un mismo camino.", seoTitle: "Funciones de MythStride | Carrera y progreso de RPG", summary: "Descubre cómo la actividad real se convierte en evolución, batallas e identidad dentro de Elyndor.", sections: [
       { title: "Las carreras se convierten en progreso", paragraphs: ["Registra actividades y convierte la distancia elegible en progreso dentro de MythStride."], bullets: ["Registro de actividad", "Distancia, duración y ritmo", "Progreso basado en actividades elegibles", "Protecciones de integridad"] }, { title: "Enfréntate a jefes", paragraphs: ["Tu distancia contribuye directamente a las batallas contra criaturas de Elyndor y conecta cada carrera con el progreso del RPG."] }, { title: "Construye tu inventario", paragraphs: ["Los objetos, el equipo, el oro, los diamantes y las reliquias registran lo que consigues durante el viaje."] }, { title: "Crea tu identidad", paragraphs: ["Los logros, el perfil, las relaciones y la comunidad convierten la constancia en una historia que te pertenece."] },
     ] },
