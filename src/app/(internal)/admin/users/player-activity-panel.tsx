@@ -177,6 +177,8 @@ export default function PlayerActivityPanel({ token, playerId }: { token: string
                   <div>
                     <p className="text-gold-bright">{item.provider} · {item.distanceKm.toLocaleString("pt-BR")} km</p>
                     <p className="text-xs text-text-secondary">Corrida em {dateTime(item.startedAtUtc)} · importada em {dateTime(item.importedAtUtc)}</p>
+                    {item.originalSourceApp && <p className="break-all text-xs text-text-muted">Origem: {item.originalSourceApp} · {item.sourcePlatform ?? item.provider}</p>}
+                    {item.provenancePolicyVersion && <p className="text-xs text-text-muted">Política: {item.provenancePolicyVersion}</p>}
                   </div>
                   {item.runId
                     ? <StatusPill ok>Virou corrida</StatusPill>
