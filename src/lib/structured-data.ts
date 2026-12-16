@@ -14,9 +14,9 @@ export function getHomeStructuredData(
 ) {
   const localizedUrl = new URL(localePath(locale), siteUrl).toString();
   const description = getLocalizedText(locale, {
-    "pt-BR": "RPG de corrida em beta fechado para Android.",
-    en: "Running RPG in closed beta for Android.",
-    es: "RPG de carrera en beta cerrada para Android.",
+    "pt-BR": "RPG de corrida para iOS e Android que transforma corridas reais elegíveis em missões, batalhas e progresso.",
+    en: "Running RPG for iOS and Android that turns eligible real-world runs into quests, battles and progression.",
+    es: "RPG de carrera para iOS y Android que convierte carreras reales elegibles en misiones, batallas y progreso.",
   });
 
   return [
@@ -24,7 +24,7 @@ export function getHomeStructuredData(
       "@context": "https://schema.org",
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
-      name: "MythStride",
+      name: "MythStride Studio",
       url: siteUrl,
       logo: `${siteUrl}/images/optimized/app-icon.webp`,
     },
@@ -44,7 +44,11 @@ export function getHomeStructuredData(
       url: localizedUrl,
       description,
       applicationCategory: "GameApplication",
-      operatingSystem: "Android",
+      operatingSystem: ["Android", "iOS"],
+      downloadUrl: [
+        "https://play.google.com/store/apps/details?id=com.playmythstride.mythstride",
+        "https://apps.apple.com/app/id6823412625",
+      ],
       inLanguage: locale,
       publisher: { "@id": `${siteUrl}/#organization` },
     },
