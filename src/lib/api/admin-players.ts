@@ -17,6 +17,8 @@ export interface AdminPlayerRun {
 export interface AdminPlayerImport {
   provider: string;
   sourcePlatform: string | null;
+  originalSourceApp?: string | null;
+  provenancePolicyVersion?: string | null;
   activityType: string;
   startedAtUtc: string;
   distanceKm: number;
@@ -172,5 +174,39 @@ export function creditAdminPlayer(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ currency, amount, reason: reason.trim(), idempotencyKey }),
     },
+  );
+}
+
+export interface AdminHealthMonitorSource {
+  platform: string | null;
+  sourceApp: string | null;
+  reason: string | null;
+  activities: number;
+  players: number;
+  lastSeenUtc: string;
+  firstSeenInWindowUtc: string;
+  last24Hours: number;
+  currentPolicyAllowsProgression: boolean;
+  currentPolicyReason: string;
+  needsSourceReview: boolean;
+}
+
+export interface AdminHealthMonitor {
+  windowDays: number;
+  generatedAtUtc: string;
+  policyVersion: string;
+  totalBlocked: number;
+  impactedPlayers: number;
+  unknownActivities: number;
+  unknownLast24Hours: number;
+  totalGroups: number;
+  truncated: boolean;
+  sources: AdminHealthMonitorSource[];
+}
+
+export function getAdminHealthMonitor(token: string, days = 30) {
+  return apiFetch<AdminHealthMonitor>(
+    `/api/admin/health-integrations/monitor?days=${days}`,
+    { accessToken: token, cache: "no-store" },
   );
 }
