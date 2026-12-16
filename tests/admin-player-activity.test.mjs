@@ -34,3 +34,24 @@ test("admin user profile enrolls in open events and credits currency safely", as
   assert.match(api, /\/api\/admin\/players\/\$\{encodeURIComponent\(playerId\)\}\/credits/);
   assert.match(api, /idempotencyKey/);
 });
+
+test("health monitor is wired into protected users workspace and avoids raw payloads", async () => {
+  const page = await file("src/app/(internal)/admin/users/users-page.tsx");
+  const panel = await file("src/app/(internal)/admin/users/health-integration-monitor.tsx");
+  const player = await file("src/app/(internal)/admin/users/player-activity-panel.tsx");
+  const api = await file("src/lib/api/admin-players.ts");
+  assert.ok(page.includes("<HealthIntegrationMonitor token={token} />"));
+  assert.ok(page.includes("<AdminProtectedWorkspace"));
+  assert.ok(panel.includes("getAdminHealthMonitor(token, days)"));
+  assert.ok(panel.includes("unknownLast24Hours"));
+  assert.ok(panel.includes("source.needsSourceReview"));
+  assert.ok(panel.includes("window.clearTimeout(timer)"));
+  assert.doesNotMatch(panel, /setInterval|60_000/);
+  assert.ok(panel.includes("setRevision((n) => n + 1)"));
+  assert.ok(panel.includes("const REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000;"));
+  assert.ok(panel.includes("window.setTimeout(() => void load(), REFRESH_INTERVAL_MS)"));
+  assert.equal((panel.match(/window\.setTimeout\(/g) ?? []).length, 2);
+  assert.ok(player.includes("item.originalSourceApp"));
+  assert.ok(api.includes("/api/admin/health-integrations/monitor"));
+  assert.doesNotMatch(panel, /dangerouslySetInnerHTML|rawPayload|refreshToken/i);
+});
