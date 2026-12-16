@@ -11,6 +11,7 @@ import {
 } from "@/lib/api/admin-events";
 import PlayerActivityPanel from "./player-activity-panel";
 import PlayerProfilePanel from "./player-profile-panel";
+import HealthIntegrationMonitor from "./health-integration-monitor";
 
 function UsersDirectory({ token }: { token: string }) {
   const [query, setQuery] = useState("");
@@ -63,6 +64,8 @@ function UsersDirectory({ token }: { token: string }) {
         <h1 className="mt-2 font-display text-3xl text-gold-bright sm:text-4xl">Usuários</h1>
         <p className="mt-2 text-sm text-text-secondary">Perfil, saldos, eventos, medalhas e corridas de cada jogador. Inscreva em eventos e credite diamantes ou ouro.</p>
       </div>
+
+      <HealthIntegrationMonitor token={token} />
 
       <section className="app-panel rpg-card rounded-xl p-5 sm:p-6">
         <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(event) => { event.preventDefault(); void search(); }}>
