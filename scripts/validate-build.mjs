@@ -20,6 +20,9 @@ const publicSlugs = [
   "community-guidelines",
   "ai-transparency",
   "third-party-services",
+  "running-rpg",
+  "gamified-fitness",
+  "virtual-running-medals",
 ];
 const failures = [];
 // Payment states ("pending payments", "pagamentos pendentes") are billing disclosures, not status.
