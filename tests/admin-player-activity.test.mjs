@@ -46,6 +46,9 @@ test("health monitor is wired into protected users workspace and avoids raw payl
   assert.ok(panel.includes("unknownLast24Hours"));
   assert.ok(panel.includes("source.needsSourceReview"));
   assert.ok(panel.includes("window.clearTimeout(timer)"));
+  assert.doesNotMatch(panel, /setInterval|60_000/);
+  assert.ok(panel.includes("setRevision((n) => n + 1)"));
+  assert.equal((panel.match(/window\.setTimeout\(/g) ?? []).length, 1);
   assert.ok(player.includes("item.originalSourceApp"));
   assert.ok(api.includes("/api/admin/health-integrations/monitor"));
   assert.doesNotMatch(panel, /dangerouslySetInnerHTML|rawPayload|refreshToken/i);
