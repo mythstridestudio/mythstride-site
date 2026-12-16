@@ -1,0 +1,41 @@
+# MythStride
+
+> MythStride is a dark-fantasy running RPG for iOS and Android that turns eligible real-world runs into character progression, quests, boss battles, equipment and achievements in Elyndor.
+
+Published by MythStride Studio. The app is available on the App Store and Google Play; availability, integrations, event rewards and purchases may vary by device, region and account. The official site is available in Brazilian Portuguese, English and Spanish.
+
+## Official downloads
+
+- [Google Play](https://play.google.com/store/apps/details?id=com.playmythstride.mythstride): Android app.
+- [App Store](https://apps.apple.com/app/id6823412625): iPhone app.
+
+## English
+
+- [MythStride — English](https://playmythstride.com/en/): Official product overview and downloads.
+- [Features](https://playmythstride.com/en/features/)
+- [How it works](https://playmythstride.com/en/how-it-works/)
+- [Events](https://playmythstride.com/en/events/)
+- [FAQ](https://playmythstride.com/en/faq/)
+
+## Português (Brasil)
+
+- [MythStride — Português (Brasil)](https://playmythstride.com/pt-BR/): Official product overview and downloads.
+- [Recursos](https://playmythstride.com/pt-BR/features/)
+- [Como funciona](https://playmythstride.com/pt-BR/how-it-works/)
+- [Eventos](https://playmythstride.com/pt-BR/events/)
+- [Perguntas frequentes](https://playmythstride.com/pt-BR/faq/)
+
+## Español
+
+- [MythStride — Español](https://playmythstride.com/es/): Official product overview and downloads.
+- [Funciones](https://playmythstride.com/es/features/)
+- [Cómo funciona](https://playmythstride.com/es/how-it-works/)
+- [Eventos](https://playmythstride.com/es/events/)
+- [Preguntas frecuentes](https://playmythstride.com/es/faq/)
+
+## Optional
+
+- [Extended product overview](https://playmythstride.com/llms-full.txt): Product information in English, Portuguese and Spanish.
+- [Organizers](https://playmythstride.com/pt-BR/organizadores/): Event organizer information.
+- [Support](https://playmythstride.com/en/support/): Official support and account assistance.
+- [Privacy](https://playmythstride.com/en/privacy/): Data handling and privacy information.
