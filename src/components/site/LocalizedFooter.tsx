@@ -34,6 +34,9 @@ export function LocalizedFooter({ locale }: LocalizedFooterProps) {
     ["/organizadores", text("Organizadores", "Organizers", "Organizadores")],
     ["/community", text("Comunidade", "Community", "Comunidad")],
     ["/wear-os", "Wear OS"],
+    ["/running-rpg", text("RPG de corrida", "Running RPG", "RPG de carrera")],
+    ["/gamified-fitness", text("Gamificação na corrida", "Gamified fitness", "Gamificación de la carrera")],
+    ["/virtual-running-medals", text("Corridas virtuais com medalhas", "Virtual runs with medals", "Carreras virtuales con medallas")],
   ];
 
   const universeLinks: [string, string][] = [

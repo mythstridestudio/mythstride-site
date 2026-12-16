@@ -16,6 +16,9 @@ Published by MythStride Studio. The app is available on the App Store and Google
 - [How it works](https://playmythstride.com/en/how-it-works/)
 - [Events](https://playmythstride.com/en/events/)
 - [FAQ](https://playmythstride.com/en/faq/)
+- [What is a running RPG?](https://playmythstride.com/en/running-rpg/)
+- [Gamified fitness](https://playmythstride.com/en/gamified-fitness/)
+- [Virtual runs with medals](https://playmythstride.com/en/virtual-running-medals/)
 
 ## Português (Brasil)
 
@@ -24,6 +27,9 @@ Published by MythStride Studio. The app is available on the App Store and Google
 - [Como funciona](https://playmythstride.com/pt-BR/how-it-works/)
 - [Eventos](https://playmythstride.com/pt-BR/events/)
 - [Perguntas frequentes](https://playmythstride.com/pt-BR/faq/)
+- [O que é um RPG de corrida?](https://playmythstride.com/pt-BR/running-rpg/)
+- [Gamificação na corrida](https://playmythstride.com/pt-BR/gamified-fitness/)
+- [Corridas virtuais com medalhas](https://playmythstride.com/pt-BR/virtual-running-medals/)
 
 ## Español
 
@@ -32,6 +38,9 @@ Published by MythStride Studio. The app is available on the App Store and Google
 - [Cómo funciona](https://playmythstride.com/es/how-it-works/)
 - [Eventos](https://playmythstride.com/es/events/)
 - [Preguntas frecuentes](https://playmythstride.com/es/faq/)
+- [¿Qué es un RPG de carrera?](https://playmythstride.com/es/running-rpg/)
+- [Gamificación de la carrera](https://playmythstride.com/es/gamified-fitness/)
+- [Carreras virtuales con medallas](https://playmythstride.com/es/virtual-running-medals/)
 
 ## Optional
 
