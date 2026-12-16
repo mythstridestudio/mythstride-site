@@ -12,7 +12,6 @@ export default function HealthIntegrationMonitor({ token }: { token: string }) {
 
   useEffect(() => {
     let stopped = false;
-    let timer: number | undefined;
     async function load() {
       setLoading(true);
       try {
@@ -23,11 +22,10 @@ export default function HealthIntegrationMonitor({ token }: { token: string }) {
       } finally {
         if (!stopped) {
           setLoading(false);
-          timer = window.setTimeout(() => void load(), 60_000);
         }
       }
     }
-    timer = window.setTimeout(() => void load(), 0);
+    const timer = window.setTimeout(() => void load(), 0);
     return () => { stopped = true; window.clearTimeout(timer); };
   }, [token, days, revision]);
 
@@ -36,7 +34,7 @@ export default function HealthIntegrationMonitor({ token }: { token: string }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="health-monitor-title" className="font-display text-xl text-gold-bright">Central de integrações de saúde</h2>
-          <p className="text-sm text-text-secondary">Detecta atividades bloqueadas, origens desconhecidas e jogadores afetados. Atualização automática enquanto o painel estiver aberto.</p>
+          <p className="text-sm text-text-secondary">Detecta atividades bloqueadas, origens desconhecidas e jogadores afetados. Os dados são consultados ao abrir o painel, mudar o período ou clicar em Atualizar.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <select aria-label="Período da central" className="myth-input" value={days} onChange={(e) => { setData(null); setDays(Number(e.target.value)); }}>
