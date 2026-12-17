@@ -1,0 +1,47 @@
+name: IndexNow automatic submission
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_run:
+    workflows: ["Deploy Next.js to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-public-site
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fetch trusted script without checking out submodules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p scripts
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/scripts/indexnow.mjs?ref=$GITHUB_SHA" > scripts/indexnow.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Restore last successful public snapshot
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-state.json
+          key: indexnow-public-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            indexnow-public-v1-
+      - name: Compare published pages and submit changes
+        run: node scripts/indexnow.mjs
+      - name: Save accepted snapshot
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow-state.json
+          key: indexnow-public-v1-${{ github.run_id }}-${{ github.run_attempt }}
