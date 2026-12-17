@@ -90,7 +90,7 @@ export function getAdminPlayerActivity(token: string, playerId: string, days = 3
 
 /** Backend ExternalActivityIneligibilityReasons, in support-friendly Portuguese. */
 const REASONS: Record<string, string> = {
-  BeforeEligibilityWindow: "Anterior à conexão da integração",
+  BeforeEligibilityWindow: "Anterior à data de elegibilidade",
   FutureActivity: "Data no futuro",
   InvalidActivity: "Atividade inválida",
   RestrictedProvenance: "Origem não permitida",
@@ -184,6 +184,8 @@ export interface AdminHealthMonitorSource {
   activities: number;
   players: number;
   lastSeenUtc: string;
+  lastUpdatedUtc?: string;
+  recoveryCandidates?: number;
   firstSeenInWindowUtc: string;
   last24Hours: number;
   currentPolicyAllowsProgression: boolean;
@@ -199,6 +201,7 @@ export interface AdminHealthMonitor {
   impactedPlayers: number;
   unknownActivities: number;
   unknownLast24Hours: number;
+  recoveryCandidates?: number;
   totalGroups: number;
   truncated: boolean;
   sources: AdminHealthMonitorSource[];
