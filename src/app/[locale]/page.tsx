@@ -19,15 +19,15 @@ export async function generateMetadata({
     locale,
     path: "/",
     title: getLocalizedText(locale, {
-      "pt-BR": "MythStride | Transforme corridas em progresso de RPG",
-      en: "MythStride | Turn runs into RPG progression",
-      es: "MythStride | Convierte carreras en progreso de RPG",
+      "pt-BR": "MythStride | Aplicativo de corrida com RPG",
+      en: "MythStride | Gamified running app and RPG",
+      es: "MythStride | App para correr con RPG",
     }),
     description: getLocalizedText(locale, {
       "pt-BR":
-        "Transforme corridas reais em missões, batalhas, recompensas e progresso de RPG. MythStride está disponível na App Store e no Google Play. Registre suas corridas e acompanhe sua evolução.",
-      en: "Turn real runs into quests, battles, rewards, and RPG progression. Download MythStride on the App Store or Google Play to track runs and follow your progress.",
-      es: "Convierte carreras reales en misiones, batallas, recompensas y progreso de RPG. Descarga MythStride en App Store o Google Play para registrar tus carreras y seguir tu progreso.",
+        "Aplicativo de corrida para Android e iOS. Registre corridas reais, evolua seu personagem, enfrente chefes e participe de desafios virtuais no MythStride.",
+      en: "A gamified running app for iOS and Android. Track real runs, level up your RPG character, face bosses and join virtual running challenges.",
+      es: "App para correr en Android e iOS. Registra carreras reales, mejora tu personaje de RPG, lucha contra jefes y participa en desafíos virtuales.",
     }),
   });
 }
