@@ -55,3 +55,14 @@ test("health monitor is wired into protected users workspace and avoids raw payl
   assert.ok(api.includes("/api/admin/health-integrations/monitor"));
   assert.doesNotMatch(panel, /dangerouslySetInnerHTML|rawPayload|refreshToken/i);
 });
+
+
+test("health monitor distinguishes historical import time and recovery candidates", async () => {
+  const panel = await file("src/app/(internal)/admin/users/health-integration-monitor.tsx");
+  const api = await file("src/lib/api/admin-players.ts");
+  assert.ok(panel.includes("Última importação"));
+  assert.ok(panel.includes("Última atualização"));
+  assert.ok(panel.includes("source.recoveryCandidates"));
+  assert.ok(panel.includes("Revisar sobreposição"));
+  assert.ok(api.includes("recoveryCandidates?: number"));
+});
