@@ -35,6 +35,18 @@ export const guidePages: Record<PublicLocale, Record<GuideSlug, LocalizedPageCon
           "paragraphs": [
             "Baixe o MythStride para iOS ou Android, confira as opções de registro e acompanhe o resultado da sua primeira corrida elegível. Você pode descobrir os recursos e as regras no aplicativo."
           ]
+        },
+        {
+          "title": "Exemplo: o que acontece depois de correr 5 km?",
+          "paragraphs": [
+            "Uma corrida elegível de 5 km representa cinco quilômetros registrados no histórico e pode gerar progresso de personagem, missões e dano contra chefes. A recompensa depende das regras do jogo; a mesma atividade não deve ser contabilizada duas vezes. O objetivo é fazer a aventura avançar junto com a sua rotina, não disputar velocidade em todas as corridas."
+          ]
+        },
+        {
+          "title": "Qual a diferença entre um RPG e um aplicativo de corrida tradicional?",
+          "paragraphs": [
+            "Um rastreador esportivo costuma priorizar ritmo, distância, rotas e análise de desempenho. Um RPG acrescenta objetivos de jogo, evolução e recompensas virtuais. O MythStride combina registro de corrida com esses elementos. Confira as opções de integração do seu dispositivo antes de depender da sincronização."
+          ]
         }
       ]
     },
@@ -67,6 +79,17 @@ export const guidePages: Record<PublicLocale, Record<GuideSlug, LocalizedPageCon
           "paragraphs": [
             "Um aplicativo de registro esportivo pode enfatizar métricas. Um RPG de corrida acrescenta narrativa e evolução do personagem. Você pode escolher a experiência que mais combina com o motivo pelo qual corre."
           ]
+        },
+        {
+          "title": "Três formas de gamificação na prática",
+          "paragraphs": [
+            "Um desafio de distância oferece uma meta clara; uma conquista de consistência valoriza o hábito; um RPG usa o progresso para desbloquear etapas de uma aventura. Escolha um formato que valorize o esforço e não apenas a comparação com outras pessoas."
+          ],
+          "bullets": [
+            "Defina uma meta compatível com sua rotina.",
+            "Acompanhe o progresso acumulado e ajuste a meta quando necessário.",
+            "Celebre a consistência, sem compensar dias de descanso com esforço excessivo."
+          ]
         }
       ]
     },
@@ -98,6 +121,18 @@ export const guidePages: Record<PublicLocale, Record<GuideSlug, LocalizedPageCon
           "title": "Eventos no MythStride",
           "paragraphs": [
             "O MythStride conecta desafios de corrida a objetivos e recompensas de RPG. Veja os detalhes de cada evento no aplicativo antes de participar; atividades elegíveis são contabilizadas conforme as regras aplicáveis."
+          ]
+        },
+        {
+          "title": "Exemplo de desafio acumulado de 50 km",
+          "paragraphs": [
+            "Em um desafio hipotético que permite acumular distância, cinco corridas elegíveis de 10 km podem completar a meta de 50 km. Se o regulamento exigir uma atividade única, essa divisão não será válida. Verifique o período, a modalidade aceita e como o aplicativo valida os registros."
+          ]
+        },
+        {
+          "title": "Como encontrar os eventos e as medalhas do MythStride",
+          "paragraphs": [
+            "Abra a área de eventos no aplicativo para consultar as provas disponíveis, metas e recompensas. A conclusão de um desafio digital não garante automaticamente o envio de uma medalha física. Confira as condições específicas antes de comprar ou pagar frete."
           ]
         }
       ]
@@ -133,6 +168,18 @@ export const guidePages: Record<PublicLocale, Record<GuideSlug, LocalizedPageCon
           "paragraphs": [
             "Download MythStride for iOS or Android, check recording options and follow the results of your first eligible run. Explore the features and rules inside the app."
           ]
+        },
+        {
+          "title": "Example: what happens after a 5 km run?",
+          "paragraphs": [
+            "An eligible 5 km run records five kilometers and may advance character progression, quests and boss encounters. Rewards depend on game rules, and the same activity should not count twice. The goal is to progress alongside your routine, not to race every session."
+          ]
+        },
+        {
+          "title": "Running RPG versus a traditional running tracker",
+          "paragraphs": [
+            "A sports tracker typically focuses on pace, distance, routes and performance analysis. A running RPG adds objectives, character development and virtual rewards. MythStride combines run tracking with these elements. Check your device's integration options before relying on imported activities."
+          ]
         }
       ]
     },
@@ -165,6 +212,17 @@ export const guidePages: Record<PublicLocale, Record<GuideSlug, LocalizedPageCon
           "paragraphs": [
             "A sports tracking app may emphasize metrics. A running RPG adds story and character progression. Choose the experience that best fits your reasons for running."
           ]
+        },
+        {
+          "title": "Three practical ways to gamify running",
+          "paragraphs": [
+            "Distance challenges provide a defined target, consistency achievements recognize habits, and RPGs use progress to advance an adventure. Choose a format that rewards effort rather than only comparisons with other people."
+          ],
+          "bullets": [
+            "Choose a target that suits your routine.",
+            "Review accumulated progress and adjust when necessary.",
+            "Celebrate consistency without compensating for rest days with excessive effort."
+          ]
         }
       ]
     },
@@ -196,6 +254,18 @@ export const guidePages: Record<PublicLocale, Record<GuideSlug, LocalizedPageCon
           "title": "Events in MythStride",
           "paragraphs": [
             "MythStride connects running challenges with RPG objectives and rewards. Review each event in the app before joining; eligible activities count according to the applicable rules."
+          ]
+        },
+        {
+          "title": "Example: a cumulative 50 km challenge",
+          "paragraphs": [
+            "In a hypothetical challenge that allows distance to accumulate, five eligible 10 km runs can complete a 50 km target. If the rules require one activity, splitting the distance will not qualify. Check the dates, accepted activity types and validation process."
+          ]
+        },
+        {
+          "title": "Finding MythStride events and medals",
+          "paragraphs": [
+            "Open the app's events section to review available challenges, goals and rewards. Completing a digital challenge does not automatically guarantee delivery of a physical medal. Check the specific conditions before paying for an item or shipping."
           ]
         }
       ]
@@ -231,6 +301,18 @@ export const guidePages: Record<PublicLocale, Record<GuideSlug, LocalizedPageCon
           "paragraphs": [
             "Descarga MythStride para iOS o Android, revisa las opciones de registro y consulta el resultado de tu primera carrera elegible. Explora las funciones y reglas en la aplicación."
           ]
+        },
+        {
+          "title": "Ejemplo: ¿qué ocurre después de correr 5 km?",
+          "paragraphs": [
+            "Una carrera elegible de 5 km registra cinco kilómetros y puede contribuir al progreso del personaje, las misiones y las batallas contra jefes. Las recompensas dependen de las reglas y la misma actividad no debe contabilizarse dos veces. El objetivo es avanzar con tu rutina, no competir en cada sesión."
+          ]
+        },
+        {
+          "title": "Diferencia entre un RPG y una aplicación de registro deportivo",
+          "paragraphs": [
+            "Una aplicación deportiva suele centrarse en ritmo, distancia, rutas y análisis del rendimiento. Un RPG añade objetivos de juego, evolución y recompensas virtuales. MythStride combina ambos conceptos. Comprueba las opciones de integración de tu dispositivo antes de depender de la importación de actividades."
+          ]
         }
       ]
     },
@@ -263,6 +345,17 @@ export const guidePages: Record<PublicLocale, Record<GuideSlug, LocalizedPageCon
           "paragraphs": [
             "Una aplicación deportiva puede centrarse en las métricas. Un RPG de carrera añade narrativa y evolución del personaje. Elige la experiencia que mejor se ajuste a tus razones para correr."
           ]
+        },
+        {
+          "title": "Tres formas prácticas de gamificar la carrera",
+          "paragraphs": [
+            "Los desafíos de distancia ofrecen una meta, los logros de constancia reconocen el hábito y los RPG utilizan el progreso para avanzar en una aventura. Elige una experiencia que valore el esfuerzo y no solo la comparación con otras personas."
+          ],
+          "bullets": [
+            "Elige una meta adecuada para tu rutina.",
+            "Revisa el progreso acumulado y ajusta la meta cuando sea necesario.",
+            "Celebra la constancia sin compensar los días de descanso con un esfuerzo excesivo."
+          ]
         }
       ]
     },
@@ -294,6 +387,18 @@ export const guidePages: Record<PublicLocale, Record<GuideSlug, LocalizedPageCon
           "title": "Eventos en MythStride",
           "paragraphs": [
             "MythStride conecta los desafíos de carrera con objetivos y recompensas de RPG. Consulta cada evento en la aplicación antes de participar; las actividades elegibles cuentan según las reglas aplicables."
+          ]
+        },
+        {
+          "title": "Ejemplo: un desafío acumulado de 50 km",
+          "paragraphs": [
+            "En un desafío hipotético que permite acumular distancia, cinco carreras elegibles de 10 km pueden completar 50 km. Si las reglas exigen una sola actividad, dividir la distancia no será válido. Revisa las fechas, las modalidades aceptadas y el proceso de validación."
+          ]
+        },
+        {
+          "title": "Cómo encontrar eventos y medallas de MythStride",
+          "paragraphs": [
+            "Abre la sección de eventos de la aplicación para consultar los desafíos disponibles, objetivos y recompensas. Completar un desafío digital no garantiza automáticamente el envío de una medalla física. Comprueba las condiciones antes de pagar por un artículo o su envío."
           ]
         }
       ]
