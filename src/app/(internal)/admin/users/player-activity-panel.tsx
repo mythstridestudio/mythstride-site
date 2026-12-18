@@ -42,6 +42,8 @@ function StatusPill({ ok, children }: { ok: boolean; children: ReactNode }) {
 }
 
 export default function PlayerActivityPanel({ token, playerId }: { token: string; playerId: string }) {
+  const [status, setStatus] = useState("all");
+  const [reason, setReason] = useState("all");
   const [days, setDays] = useState<number>(30);
   const [data, setData] = useState<AdminPlayerActivity | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,6 +64,16 @@ export default function PlayerActivityPanel({ token, playerId }: { token: string
 
   const strava = data?.connections.strava ?? null;
   const health = data?.connections.health ?? [];
+
+  const runsById = new Map(data?.runs.map(run => [run.runId, run] as const) ?? []);
+  const imports = data?.imports ?? [];
+  const incomplete = (distance: number) => !Number.isFinite(distance) || distance <= 0;
+  const reasons = Array.from(new Set(imports.map(item => item.ineligibilityReason).filter((value): value is string => !!value)));
+  const statuses = Array.from(new Set(imports.map(item => item.ingestionStatus ?? "Sem status")));
+  const filtered = imports.filter(item =>
+    (status === "all" || (status === "incomplete" ? incomplete(item.distanceKm) : item.ingestionStatus === status || (status === "Sem status" && !item.ingestionStatus))) &&
+    (reason === "all" || item.ineligibilityReason === reason));
+  const distanceLabel = (distance: number) => incomplete(distance) ? "Distância indisponível (ausente ou zero)" : distance.toLocaleString("pt-BR") + " km";
 
   return (
     <section className="app-panel rpg-card rounded-xl p-5 sm:p-6" aria-labelledby="player-activity-title">
@@ -157,11 +169,11 @@ export default function PlayerActivityPanel({ token, playerId }: { token: string
               {data.runs.map((run) => (
                 <div key={run.runId} className="rpg-inset flex flex-wrap items-center justify-between gap-3 rounded-md border border-gold-dim/20 p-3 text-sm">
                   <div>
-                    <p className="text-gold-bright">{run.distanceKm.toLocaleString("pt-BR")} km · {duration(run.durationSeconds)}</p>
+                    <p className="text-gold-bright">{distanceLabel(run.distanceKm)} · {duration(run.durationSeconds)}</p>
                     <p className="text-xs text-text-secondary">{dateTime(run.finishedAtUtc)} · {run.sourceType}</p>
                   </div>
                   {run.eligibleForProgression
-                    ? <StatusPill ok>{run.xpGained} XP</StatusPill>
+                    ? <StatusPill ok={run.xpGained > 0 || run.bossDamage > 0}>{run.xpGained} XP · {run.bossDamage} dano</StatusPill>
                     : <StatusPill ok={false}>{describeIneligibility(run.ineligibilityReason) ?? "Sem progressão"}</StatusPill>}
                 </div>
               ))}
@@ -171,18 +183,40 @@ export default function PlayerActivityPanel({ token, playerId }: { token: string
           <div>
             <h3 className="font-display text-sm uppercase tracking-[0.18em] text-gold">Importações recebidas ({data.imports.length})</h3>
             {data.imports.length === 0 && <p className="mt-2 text-sm text-text-muted">Nenhuma atividade chegou das integrações no período.</p>}
+            <p className="mt-2 text-xs text-text-secondary">Na amostra recebida: {imports.filter(item => incomplete(item.distanceKm)).length} sem distância · {imports.filter(item => !item.eligibleForProgression).length} sem elegibilidade. A API pode limitar o histórico; não são totais da conta.</p>
+            <div className="mt-2 flex flex-wrap gap-3 text-sm">
+              <label>Estado <select className="rpg-inset rounded border p-2" value={status} onChange={e => setStatus(e.target.value)}>
+                <option value="all">Todos</option><option value="incomplete">Sem distância</option>
+                {statuses.map(value => <option key={value} value={value}>{value}</option>)}
+              </select></label>
+              <label>Motivo <select className="rpg-inset rounded border p-2" value={reason} onChange={e => setReason(e.target.value)}>
+                <option value="all">Todos</option>
+                {reasons.map(value => <option key={value} value={value}>{describeIneligibility(value)}</option>)}
+              </select></label>
+            </div>
+            <p className="mt-2 text-xs text-text-muted">{filtered.length} registros exibidos. Recuperação depende de evidência válida, consentimento e política vigente.</p>
             <div className="mt-2 grid gap-2">
-              {data.imports.map((item, index) => (
+              {filtered.map((item, index) => (
                 <div key={`${item.provider}-${item.importedAtUtc}-${index}`} className="rpg-inset flex flex-wrap items-center justify-between gap-3 rounded-md border border-gold-dim/20 p-3 text-sm">
                   <div>
-                    <p className="text-gold-bright">{item.provider} · {item.distanceKm.toLocaleString("pt-BR")} km</p>
+                    <p className="text-gold-bright">{item.provider} · {distanceLabel(item.distanceKm)}</p>
                     <p className="text-xs text-text-secondary">Corrida em {dateTime(item.startedAtUtc)} · importada em {dateTime(item.importedAtUtc)}</p>
                     {item.originalSourceApp && <p className="break-all text-xs text-text-muted">Origem: {item.originalSourceApp} · {item.sourcePlatform ?? item.provider}</p>}
                     {item.provenancePolicyVersion && <p className="text-xs text-text-muted">Política: {item.provenancePolicyVersion}</p>}
                   </div>
-                  {item.runId
-                    ? <StatusPill ok>Virou corrida</StatusPill>
-                    : <StatusPill ok={false}>{describeIneligibility(item.ineligibilityReason) ?? item.ingestionStatus ?? "Sem corrida"}</StatusPill>}
+                  <div className="space-y-1 text-xs">
+                    <p>Ingestão: {item.ingestionStatus ?? "Não informada"}</p>
+                    <p>Transporte: {item.sourcePlatform ?? item.provider}</p>
+                    <p>Corrida vinculada: {item.runId ? "Sim" : "Não"}</p>
+                    <p>Elegibilidade: {item.eligibleForProgression ? "Sim" : "Não"}</p>
+                    <p>Motivo: {describeIneligibility(item.ineligibilityReason) ?? "Não informado"}</p>
+                    {item.runId && runsById.has(item.runId) ? (
+                      <p>Canônica: {distanceLabel(runsById.get(item.runId)!.distanceKm)} · {runsById.get(item.runId)!.xpGained} XP · {runsById.get(item.runId)!.bossDamage} dano</p>
+                    ) : <p>Crédito e distância canônica não confirmados nesta consulta.</p>}
+                    {incomplete(item.distanceKm) && <p className="text-fiery-orange">Verificar distância e permissões na origem; sincronizar novamente. Não estimar distância pelo tempo.</p>}
+                    {item.ineligibilityReason === "RestrictedProvenance" && <p>Origem restrita: revisar política, sem liberar crédito manual.</p>}
+                    {item.ineligibilityReason === "BeforeEligibilityWindow" && <p>Conferir limite de elegibilidade da conta, não apenas data de conexão.</p>}
+                  </div>
                 </div>
               ))}
             </div>
