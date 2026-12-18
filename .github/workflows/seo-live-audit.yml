@@ -18,12 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            /scripts/audit-live-seo.mjs
-          sparse-checkout-cone-mode: false
+      - name: Fetch trusted audit script without checking out submodules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p scripts
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/scripts/audit-live-seo.mjs?ref=$GITHUB_SHA" > scripts/audit-live-seo.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: 20
