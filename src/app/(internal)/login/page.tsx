@@ -7,12 +7,13 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ApiConfigurationError } from "@/lib/api/client";
 import { describeLoginFailure, formatWait } from "@/lib/api/login-failure";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, type SignInRequest } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getAssetPath } from "@/lib/assets";
 import { useTranslations } from "@/lib/i18n";
 import { ArrowRightIcon, ShieldIcon, SwordsIcon } from "@/components/Icons";
 import { ForgotPasswordForm } from "./forgot-password-form";
+import { SocialSignIn } from "./social-sign-in";
 
 type LoginStatus =
   | "idle"
@@ -21,13 +22,17 @@ type LoginStatus =
   | "invalidCredentials"
   | "rateLimited"
   | "unreachable"
+  | "socialFailed"
+  | "accountConflict"
+  | "appleEmailRequired"
+  | "needsPlayer"
   | "serverError"
   | "configError"
   | "passwordResetSuccess";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { signIn } = useAuth();
   const { t } = useTranslations();
   const { lang } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
@@ -38,7 +43,7 @@ export default function LoginPage() {
   const [waitSeconds, setWaitSeconds] = useState<number | null>(null);
 
   const isLoading = status === "loading";
-  const isSuccess = status === "success" || status === "passwordResetSuccess";
+  const isSuccess = status === "success" || status === "needsPlayer" || status === "passwordResetSuccess";
   const statusMessage: Partial<Record<LoginStatus, string>> = {
     success: t("login.messages.success"),
     invalidCredentials: t("login.messages.invalidCredentials"),
@@ -47,6 +52,10 @@ export default function LoginPage() {
         ? t("login.messages.rateLimited")
         : t<string>("login.messages.rateLimitedFor").replace("{wait}", formatWait(waitSeconds, lang)),
     unreachable: t("login.messages.unreachable"),
+    socialFailed: t("login.messages.socialFailed"),
+    accountConflict: t("login.messages.accountConflict"),
+    appleEmailRequired: t("login.messages.appleEmailRequired"),
+    needsPlayer: t("login.messages.needsPlayer"),
     serverError: t("login.messages.serverError"),
     configError: t("login.messages.configError"),
     passwordResetSuccess: t("login.messages.passwordResetSuccess"),
@@ -63,12 +72,21 @@ export default function LoginPage() {
     }
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    void enter({ with: "email", credentials: { email: email.trim().toLowerCase(), password } });
+  };
+
+  const enter = async (request: SignInRequest) => {
     setStatus("loading");
 
     try {
-      await login({ email: email.trim().toLowerCase(), password });
+      const { requiresPlayerCreation } = await signIn(request);
+      // Only the app creates players: without one the dashboard has nothing to show.
+      if (requiresPlayerCreation) {
+        setStatus("needsPlayer");
+        return;
+      }
       setStatus("success");
       router.replace("/dashboard");
     } catch (error) {
@@ -77,7 +95,7 @@ export default function LoginPage() {
         return;
       }
 
-      const failure = describeLoginFailure(error);
+      const failure = describeLoginFailure(error, request.with);
       setWaitSeconds(failure.kind === "rateLimited" ? failure.retryAfterSeconds : null);
       setStatus(failure.kind);
     }
@@ -218,6 +236,13 @@ export default function LoginPage() {
                   {message}
                 </p>
               )}
+
+              <SocialSignIn
+                disabled={isLoading}
+                onGoogle={(idToken) => void enter({ with: "google", idToken })}
+                onApple={(credential) => void enter({ with: "apple", credential })}
+                onUnavailable={() => setStatus("socialFailed")}
+              />
 
               <Link href="/en/#join" className="button button--secondary w-full min-w-0">
                 {t("login.actions.waitlist")}

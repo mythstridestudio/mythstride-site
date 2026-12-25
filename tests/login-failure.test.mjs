@@ -39,12 +39,25 @@ test("the wait reads naturally and is never shorter than the real one", () => {
   assert.equal(formatWait(900, "en"), "15 minutes");
 });
 
+test("a provider's refusal never reads as a wrong password", () => {
+  assert.equal(describeLoginFailure({ status: 401 }, "google").kind, "socialFailed");
+  assert.equal(describeLoginFailure({ status: 409, body: "conflict" }, "google").kind, "accountConflict");
+  assert.equal(
+    describeLoginFailure({ status: 400, body: JSON.stringify({ code: "auth.apple_email_required" }) }, "apple").kind,
+    "appleEmailRequired",
+  );
+  assert.equal(describeLoginFailure({ status: 429, body: problem(60) }, "apple").kind, "rateLimited");
+  assert.equal(describeLoginFailure({ status: 500 }, "apple").kind, "serverError");
+});
+
 test("the three languages carry the messages", async () => {
   for (const lang of ["pt", "en", "es"]) {
     const { login } = JSON.parse(await readFile(path.join(root, `src/lib/translations/${lang}.json`), "utf8"));
     assert.match(login.messages.rateLimitedFor, /\{wait\}/);
     assert.ok(login.messages.rateLimited);
-    assert.ok(login.messages.unreachable);
+    for (const key of ["unreachable", "socialFailed", "accountConflict", "appleEmailRequired", "needsPlayer"])
+      assert.ok(login.messages[key], `${lang} ${key}`);
+    assert.ok(login.social.or && login.social.apple);
   }
 });
 

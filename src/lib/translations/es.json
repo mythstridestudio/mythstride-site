@@ -227,6 +227,10 @@
       "waitlist": "Únete a la Lista",
       "forgotPassword": "¿Olvidaste tu contraseña?"
     },
+    "social": {
+      "or": "o",
+      "apple": "Continuar con Apple"
+    },
     "messages": {
       "success": "Inicio de sesión correcto. Abriendo tu dashboard.",
       "invalidCredentials": "El correo electrónico o la contraseña son incorrectos.",
@@ -234,6 +238,10 @@
       "rateLimitedFor": "Demasiados intentos. Espera {wait} e inténtalo de nuevo.",
       "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
       "unreachable": "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo en un minuto.",
+      "socialFailed": "No pudimos confirmar tu cuenta con este proveedor. Inténtalo de nuevo.",
+      "accountConflict": "Este correo ya pertenece a otra cuenta de MythStride. Entra de la forma que usaste la primera vez.",
+      "appleEmailRequired": "Apple no compartió tu correo. En los ajustes de tu Cuenta de Apple, elimina MythStride de Iniciar sesión con Apple e inténtalo de nuevo.",
+      "needsPlayer": "Has entrado. Ahora crea tu jugador en la aplicación MythStride para ver tu dashboard.",
       "configError": "La API de MythStride no está configurada en este entorno.",
       "passwordResetSuccess": "Tu contraseña fue restablecida. Inicia sesión con tu nueva contraseña."
     }

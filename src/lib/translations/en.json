@@ -227,6 +227,10 @@
       "waitlist": "Join the Waitlist",
       "forgotPassword": "Forgot your password?"
     },
+    "social": {
+      "or": "or",
+      "apple": "Continue with Apple"
+    },
     "messages": {
       "success": "Login successful. Opening your dashboard.",
       "invalidCredentials": "Email or password is incorrect.",
@@ -234,6 +238,10 @@
       "rateLimitedFor": "Too many attempts. Wait {wait} and try again.",
       "rateLimited": "Too many attempts. Wait a few minutes and try again.",
       "unreachable": "We could not reach the server. Check your connection and try again in a minute.",
+      "socialFailed": "We could not confirm your account with this provider. Please try again.",
+      "accountConflict": "This e-mail already belongs to another MythStride account. Sign in the way you used the first time.",
+      "appleEmailRequired": "Apple did not share your e-mail. In your Apple Account settings, remove MythStride from Sign in with Apple and try again.",
+      "needsPlayer": "You are in. Now create your player in the MythStride app to see your dashboard.",
       "configError": "The MythStride API is not configured in this environment.",
       "passwordResetSuccess": "Your password has been reset. Sign in with your new password."
     }

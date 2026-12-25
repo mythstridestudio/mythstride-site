@@ -13,12 +13,20 @@ import { ApiError } from "@/lib/api/client";
 import {
   AUTH_TOKEN_STORAGE_KEY,
   clearStoredAccessToken,
+  loginWithApple,
   loginWithEmail,
+  loginWithGoogle,
   readStoredAccessToken,
   writeStoredAccessToken,
 } from "@/lib/api/auth";
-import type { AuthLoginRequest, PrivatePlayerProfile } from "@/lib/api/types";
+import type { AppleCredential } from "@/lib/api/social-sign-in";
+import type { AuthLoginRequest, AuthLoginResponse, PrivatePlayerProfile } from "@/lib/api/types";
 import { getPlayerProfile } from "@/lib/api/player";
+
+export type SignInRequest =
+  | { with: "email"; credentials: AuthLoginRequest }
+  | { with: "google"; idToken: string }
+  | { with: "apple"; credential: AppleCredential };
 
 type AuthStatus = "loading" | "authenticated" | "unauthenticated";
 
@@ -28,7 +36,7 @@ interface AuthContextValue {
   status: AuthStatus;
   loading: boolean;
   isAuthenticated: boolean;
-  login: (credentials: AuthLoginRequest) => Promise<void>;
+  signIn: (request: SignInRequest) => Promise<AuthLoginResponse>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
@@ -82,13 +90,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [loadUser]);
 
-  const login = useCallback(
-    async (credentials: AuthLoginRequest) => {
+  const signIn = useCallback(
+    async (request: SignInRequest) => {
+      const response = await openSession(request);
       setStatus("loading");
-      const response = await loginWithEmail(credentials);
       writeStoredAccessToken(response.token);
       setToken(response.token);
       await loadUser(response.token);
+      return response;
     },
     [loadUser],
   );
@@ -108,14 +117,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       loading: status === "loading",
       isAuthenticated: status === "authenticated" && Boolean(token),
-      login,
+      signIn,
       logout,
       refreshUser,
     }),
-    [login, logout, refreshUser, status, token, user],
+    [logout, refreshUser, signIn, status, token, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+function openSession(request: SignInRequest) {
+  switch (request.with) {
+    case "email":
+      return loginWithEmail(request.credentials);
+    case "google":
+      return loginWithGoogle(request.idToken);
+    case "apple":
+      return loginWithApple(request.credential.identityToken, request.credential.nonce);
+  }
 }
 
 export function useAuth() {

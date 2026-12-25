@@ -13,6 +13,8 @@ export const DEVICE_TOKEN_STORAGE_KEY = "mythstride.deviceToken";
 
 export const AUTH_ENDPOINTS = {
   login: API_ENDPOINTS.auth.login,
+  google: API_ENDPOINTS.auth.google,
+  apple: API_ENDPOINTS.auth.apple,
   playerProfile: API_ENDPOINTS.player.profile,
   currentBoss: API_ENDPOINTS.player.currentBoss,
   trophies: API_ENDPOINTS.player.trophies,
@@ -112,15 +114,27 @@ function normalizeLoginResponse(response: AuthLoginApiResponse): AuthLoginRespon
   };
 }
 
-export async function loginWithEmail(credentials: AuthLoginRequest) {
-  const response = await apiFetch<AuthLoginApiResponse>(AUTH_ENDPOINTS.login, {
+async function openSession(path: string, body: Record<string, unknown>) {
+  const response = await apiFetch<AuthLoginApiResponse>(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...credentials, deviceToken: readDeviceToken() }),
+    body: JSON.stringify(body),
   });
   keepDeviceToken(response.deviceToken);
 
   return normalizeLoginResponse(response);
+}
+
+export function loginWithEmail(credentials: AuthLoginRequest) {
+  return openSession(AUTH_ENDPOINTS.login, { ...credentials, deviceToken: readDeviceToken() });
+}
+
+export function loginWithGoogle(idToken: string) {
+  return openSession(AUTH_ENDPOINTS.google, { idToken });
+}
+
+export function loginWithApple(identityToken: string, nonce: string) {
+  return openSession(AUTH_ENDPOINTS.apple, { identityToken, nonce });
 }
 
 export type { AuthLoginRequest, AuthLoginResponse };

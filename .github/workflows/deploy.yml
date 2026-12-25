@@ -34,6 +34,9 @@ jobs:
       - name: Build static site
         env:
           NEXT_PUBLIC_API_BASE_URL: https://api.mythstride.app
+          # Public ids. A provider without one is not offered: docs/SOCIAL_SIGN_IN.md
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          NEXT_PUBLIC_APPLE_CLIENT_ID: ${{ vars.APPLE_CLIENT_ID }}
           NEXT_PUBLIC_BASE_PATH: /
         run: npm run build
 
