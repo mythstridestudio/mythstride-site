@@ -4,6 +4,13 @@ import type { AuthLoginRequest, AuthLoginResponse } from "./types";
 
 export const AUTH_TOKEN_STORAGE_KEY = "mythstride.accessToken";
 
+/**
+ * Proves to the API that this browser already signed in to the account, so an
+ * attack on sign-in does not slow its owner down. It opens nothing by itself:
+ * the password is still needed. Kept through logout on purpose.
+ */
+export const DEVICE_TOKEN_STORAGE_KEY = "mythstride.deviceToken";
+
 export const AUTH_ENDPOINTS = {
   login: API_ENDPOINTS.auth.login,
   playerProfile: API_ENDPOINTS.player.profile,
@@ -34,6 +41,24 @@ export function writeStoredAccessToken(accessToken: string) {
   }
 
   window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, accessToken);
+}
+
+// A browser with storage blocked is simply an unknown device.
+function readDeviceToken() {
+  try {
+    return window.localStorage.getItem(DEVICE_TOKEN_STORAGE_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function keepDeviceToken(deviceToken: string | undefined) {
+  if (!deviceToken) return;
+  try {
+    window.localStorage.setItem(DEVICE_TOKEN_STORAGE_KEY, deviceToken);
+  } catch {
+    // The next sign-in brings another.
+  }
 }
 
 export function getAccessTokenRoles(accessToken: string | null | undefined) {
@@ -70,6 +95,7 @@ interface AuthLoginApiResponse {
   email: string;
   jogadorId: number | null;
   requiresPlayerCreation: boolean;
+  deviceToken?: string;
 }
 
 function normalizeLoginResponse(response: AuthLoginApiResponse): AuthLoginResponse {
@@ -90,8 +116,9 @@ export async function loginWithEmail(credentials: AuthLoginRequest) {
   const response = await apiFetch<AuthLoginApiResponse>(AUTH_ENDPOINTS.login, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(credentials),
+    body: JSON.stringify({ ...credentials, deviceToken: readDeviceToken() }),
   });
+  keepDeviceToken(response.deviceToken);
 
   return normalizeLoginResponse(response);
 }
