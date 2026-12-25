@@ -231,6 +231,9 @@
       "success": "Inicio de sesión correcto. Abriendo tu dashboard.",
       "invalidCredentials": "El correo electrónico o la contraseña son incorrectos.",
       "serverError": "La API de MythStride no pudo completar el inicio de sesión. Inténtalo de nuevo.",
+      "rateLimitedFor": "Demasiados intentos. Espera {wait} e inténtalo de nuevo.",
+      "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "unreachable": "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo en un minuto.",
       "configError": "La API de MythStride no está configurada en este entorno.",
       "passwordResetSuccess": "Tu contraseña fue restablecida. Inicia sesión con tu nueva contraseña."
     }

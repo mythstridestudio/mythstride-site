@@ -5,8 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ApiConfigurationError, ApiError } from "@/lib/api/client";
+import { ApiConfigurationError } from "@/lib/api/client";
+import { describeLoginFailure, formatWait } from "@/lib/api/login-failure";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { getAssetPath } from "@/lib/assets";
 import { useTranslations } from "@/lib/i18n";
 import { ArrowRightIcon, ShieldIcon, SwordsIcon } from "@/components/Icons";
@@ -17,6 +19,8 @@ type LoginStatus =
   | "loading"
   | "success"
   | "invalidCredentials"
+  | "rateLimited"
+  | "unreachable"
   | "serverError"
   | "configError"
   | "passwordResetSuccess";
@@ -25,17 +29,24 @@ export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
   const { t } = useTranslations();
+  const { lang } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
   const [view, setView] = useState<"login" | "forgotPassword">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<LoginStatus>("idle");
+  const [waitSeconds, setWaitSeconds] = useState<number | null>(null);
 
   const isLoading = status === "loading";
   const isSuccess = status === "success" || status === "passwordResetSuccess";
   const statusMessage: Partial<Record<LoginStatus, string>> = {
     success: t("login.messages.success"),
     invalidCredentials: t("login.messages.invalidCredentials"),
+    rateLimited:
+      waitSeconds === null
+        ? t("login.messages.rateLimited")
+        : t<string>("login.messages.rateLimitedFor").replace("{wait}", formatWait(waitSeconds, lang)),
+    unreachable: t("login.messages.unreachable"),
     serverError: t("login.messages.serverError"),
     configError: t("login.messages.configError"),
     passwordResetSuccess: t("login.messages.passwordResetSuccess"),
@@ -61,17 +72,14 @@ export default function LoginPage() {
       setStatus("success");
       router.replace("/dashboard");
     } catch (error) {
-      if (error instanceof ApiError && (error.status === 400 || error.status === 401 || error.status === 403)) {
-        setStatus("invalidCredentials");
-        return;
-      }
-
       if (error instanceof ApiConfigurationError && process.env.NODE_ENV === "development") {
         setStatus("configError");
         return;
       }
 
-      setStatus("serverError");
+      const failure = describeLoginFailure(error);
+      setWaitSeconds(failure.kind === "rateLimited" ? failure.retryAfterSeconds : null);
+      setStatus(failure.kind);
     }
   };
 

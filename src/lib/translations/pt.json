@@ -231,6 +231,9 @@
       "success": "Login realizado. Abrindo seu dashboard.",
       "invalidCredentials": "Email ou senha incorretos.",
       "serverError": "A API do MythStride não conseguiu concluir o login. Tente novamente.",
+      "rateLimitedFor": "Muitas tentativas. Espere {wait} e tente de novo.",
+      "rateLimited": "Muitas tentativas. Espere alguns minutos e tente de novo.",
+      "unreachable": "Não foi possível falar com o servidor. Confira sua internet e tente de novo em um minuto.",
       "configError": "A API do MythStride não está configurada neste ambiente.",
       "passwordResetSuccess": "Sua senha foi redefinida. Entre com sua nova senha."
     }
