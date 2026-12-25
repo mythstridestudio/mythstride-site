@@ -113,6 +113,7 @@ test("third-party disclosure names the providers that are actually shipped", asy
 
   for (const provider of [
     "Google",
+    "Apple — ",
     "Strava",
     "Resend",
     "Cloudflare",
