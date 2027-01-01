@@ -1,3 +1,4 @@
+import { elevationHeader, keepElevation } from "../commerce/elevation";
 import { apiFetch } from "./client";
 
 export interface AdminOffer {
@@ -89,6 +90,7 @@ export interface OrderFilters {
 
 export interface AdminOrderDetail {
   order: AdminOrderRow;
+  refundedMinor: number;
   ledgerIntact: boolean;
   ledger: { sequence: number; type: string; amountMinor: number; detail: string | null; occurredAtUtc: string }[];
   payments: { providerPaymentId: string; status: string; amountMinor: number; refundedMinor: number;
@@ -127,6 +129,7 @@ export interface Summary {
 export interface CommerceStatus {
   switches: { checkout: boolean; paymentCreation: boolean; enrollmentRelease: boolean; refunds: boolean; stopped: boolean };
   financeOperator: boolean;
+  backOffice: boolean;
   mfaEnrolled: boolean;
 }
 
@@ -178,6 +181,8 @@ function call<T>(token: string, path: string, method = "GET", body?: unknown, ot
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (otp) headers["X-Finance-Otp"] = otp;
+  const elevation = elevationHeader();
+  if (elevation) headers["X-Commerce-Elevation"] = elevation;
   return apiFetch<T>(`${BASE}${path}`, {
     method, accessToken: token, cache: "no-store", headers,
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -216,12 +221,16 @@ export const adminCommerce = {
   reviews: (t: string, resolved: boolean) => call<Review[]>(t, `/reviews?resolved=${resolved}`),
   resolveReview: (t: string, id: string, resolution: string, otp: string) =>
     call<unknown>(t, `/reviews/${id}/resolve`, "POST", { resolution }, otp),
-  refund: (t: string, id: string, amountMinor: number | null, otp: string) =>
-    call<unknown>(t, `/orders/${id}/refund`, "POST", { amountMinor }, otp),
+  refund: (t: string, id: string, amountMinor: number | null, expectedRefundedMinor: number, otp: string) =>
+    call<unknown>(t, `/orders/${id}/refund`, "POST", { amountMinor, expectedRefundedMinor }, otp),
   reconcile: (t: string, id: string) => call<unknown>(t, `/orders/${id}/reconcile`, "POST"),
   stop: (t: string) => call<unknown>(t, "/emergency-stop", "POST"),
   resume: (t: string, otp: string) => call<unknown>(t, "/emergency-stop", "DELETE", undefined, otp),
   enrollMfa: (t: string, enrollmentCode: string) =>
     call<{ secret: string; otpAuthUri: string }>(t, "/mfa/enroll", "POST", { enrollmentCode }),
   confirmMfa: (t: string, code: string) => call<unknown>(t, "/mfa/confirm", "POST", { code }),
+  elevate: async (t: string, otp: string) => {
+    const result = await call<{ token: string; expiresAtUtc: string }>(t, "/mfa/elevate", "POST", undefined, otp);
+    keepElevation(result.token, result.expiresAtUtc);
+  },
 };

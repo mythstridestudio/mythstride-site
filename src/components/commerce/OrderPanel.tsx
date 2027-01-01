@@ -6,7 +6,7 @@ import {
   type CommerceOrder, type PaymentMethod,
 } from "@/lib/api/commerce";
 import { failureText, type CommerceCopy } from "@/lib/commerce/copy";
-import { dateTime, money, safeHttpsUrl } from "@/lib/commerce/format";
+import { chargeMissing, dateTime, money, safeHttpsUrl } from "@/lib/commerce/format";
 import { Notice } from "./ui";
 
 const POLL_MS = 5000;
@@ -88,6 +88,11 @@ export default function OrderPanel({ copy, locale, token, initial, methods }: {
         <p className="text-sm text-text-secondary">{copy.cardNote}</p>
         {checkoutUrl && <a className="button button--primary w-full text-center" href={checkoutUrl}
           rel="noreferrer noopener">{copy.openCard}</a>}
+      </>}
+      {chargeMissing(payment) && <>
+        <Notice tone="error">{copy.chargeMissing}</Notice>
+        <button type="button" className="button button--primary w-full" disabled={busy}
+          onClick={() => void act(() => payOrder(token, order.id, payment.method))}>{copy.retryPayment}</button>
       </>}
       <p className="text-xs text-text-muted">{copy.awaiting}</p>
       <div className="flex flex-col gap-3 sm:flex-row">

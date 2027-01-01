@@ -51,3 +51,7 @@ export function toLocalInput(value: string | null | undefined) {
   const date = new Date(value);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
+
+/** The order is waiting, but the provider never confirmed a charge to pay. */
+export const chargeMissing = (payment: { method: string; pixCopyPaste: string | null; checkoutUrl: string | null }) =>
+  payment.method === "pix" ? !payment.pixCopyPaste : !payment.checkoutUrl;

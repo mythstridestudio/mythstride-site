@@ -68,3 +68,25 @@ test("the refusal reason is read from the platform error contract", async () => 
   assert.equal(readCommerceFailure({ status: 502, body: "<html>" }).reason, undefined);
   assert.deepEqual(readCommerceFailure(new Error("offline")), { status: 0 });
 });
+
+test("the elevation ticket lives in memory and lapses on its own", async () => {
+  const elevation = await import(pathToFileURL(path.join(root, "src/lib/commerce/elevation.ts")).href);
+  elevation.keepElevation("ticket", new Date(Date.now() + 60_000).toISOString());
+  assert.equal(elevation.elevationHeader(), "ticket");
+  assert.equal(elevation.elevationHeader(Date.now() + 61_000), null);
+  elevation.keepElevation("ticket", "not a date");
+  assert.equal(elevation.elevationHeader(), null);
+  assert.doesNotMatch(await read("src/lib/commerce/elevation.ts"), /Storage|cookie/);
+});
+
+test("a pending order without a charge can ask for one again", async () => {
+  const { chargeMissing } = await import(pathToFileURL(path.join(root, "src/lib/commerce/format.ts")).href);
+  assert.equal(chargeMissing({ method: "pix", pixCopyPaste: null, checkoutUrl: null }), true);
+  assert.equal(chargeMissing({ method: "pix", pixCopyPaste: "000201", checkoutUrl: null }), false);
+  assert.equal(chargeMissing({ method: "card", pixCopyPaste: null, checkoutUrl: null }), true);
+  assert.equal(chargeMissing({ method: "card", pixCopyPaste: null, checkoutUrl: "https://pay.example" }), false);
+});
+
+test("a refund states the returned total the operator saw", async () => {
+  assert.match(await read("src/lib/api/commerce-admin.ts"), /\{ amountMinor, expectedRefundedMinor \}/);
+});

@@ -76,8 +76,8 @@ export default function OverviewPanel({ token }: { token: string }) {
       </Panel>
     </>}
 
-    {status.data && <Panel title="Segundo fator financeiro">
-      {!status.data.financeOperator ? <p className="text-sm">Sua conta não está na lista de operadores financeiros do servidor.</p>
+    {status.data && <Panel title="Segundo fator">
+      {!status.data.backOffice ? <p className="text-sm">Sua conta não está nas listas de operadores do servidor.</p>
         : status.data.mfaEnrolled ? <p className="text-sm text-emerald">Autenticador configurado.</p>
           : !secret ? <form className="grid gap-3 sm:max-w-md" onSubmit={(event) => {
             event.preventDefault();

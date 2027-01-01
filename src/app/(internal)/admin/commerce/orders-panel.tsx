@@ -128,7 +128,8 @@ function OrderDetail({ token, id, onChanged }: { token: string; id: string; onCh
           setAmountError(amount.trim() && !minor ? "Valor inválido." : undefined);
           if (amount.trim() && !minor) return;
           if (!window.confirm(`Reembolsar ${minor ? money(minor) : "o valor total restante"}?`)) return;
-          void action.run(() => adminCommerce.refund(token, id, minor, otp), "Reembolso solicitado ao provedor.")
+          void action.run(() => adminCommerce.refund(token, id, minor, data.refundedMinor, otp),
+            "Reembolso solicitado ao provedor.")
             .then(() => { setOtp(""); done(); });
         }}>
         <Field label="Reembolso em R$ (vazio = total)" inputMode="decimal" value={amount}
@@ -136,6 +137,9 @@ function OrderDetail({ token, id, onChanged }: { token: string; id: string; onCh
         <Field label="Código do autenticador" inputMode="numeric" maxLength={6} required value={otp}
           onChange={(e) => setOtp(e.target.value)} />
         <button className="button button--secondary" disabled={action.busy}>Reembolsar</button>
+        {data.refundedMinor > 0 && <p className="text-xs text-text-muted sm:col-span-3">
+          Já reembolsado: {money(data.refundedMinor)}
+        </p>}
       </form>}
     </>}
   </div>;

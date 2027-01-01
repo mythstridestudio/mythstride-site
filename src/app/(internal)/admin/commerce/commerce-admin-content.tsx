@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { Field } from "@/components/commerce/ui";
+import { adminCommerce } from "@/lib/api/commerce-admin";
+import { elevationExpiresAt } from "@/lib/commerce/elevation";
+import { dateTime } from "@/lib/commerce/format";
 import { CouponsPanel, OffersPanel } from "./offers-panel";
 import { FulfillmentPanel, ReviewsPanel } from "./operations-panel";
 import OrdersPanel from "./orders-panel";
 import OverviewPanel from "./overview-panel";
+import { Message, useAction, useLoad } from "./shared";
 
 const tabs = [
   ["overview", "Resumo", OverviewPanel],
@@ -25,6 +30,7 @@ export default function CommerceAdminContent({ token }: { token: string }) {
       <h1 className="mt-2 font-display text-3xl text-gold-bright">Commerce</h1>
       <p className="mt-2 text-sm text-text-secondary">Ofertas, pedidos e entregas. O pagamento só é aprovado pelo provedor.</p>
     </header>
+    <Unlock token={token} />
     <nav className="flex flex-wrap gap-2" aria-label="Seções do comércio">
       {tabs.map(([key, title]) => <button key={key} type="button" aria-current={tab === key ? "page" : undefined}
         onClick={() => setTab(key)}
@@ -33,4 +39,27 @@ export default function CommerceAdminContent({ token }: { token: string }) {
     </nav>
     <Current token={token} />
   </div>;
+}
+
+/** Personal data, exports, shipping, prices and coupons ask for the second factor first. */
+function Unlock({ token }: { token: string }) {
+  const status = useLoad(useCallback(() => adminCommerce.status(token), [token]));
+  const action = useAction();
+  const [otp, setOtp] = useState("");
+  const [until, setUntil] = useState(elevationExpiresAt);
+
+  if (!status.data?.backOffice) return null;
+
+  return <form className="grid gap-3 sm:flex sm:flex-wrap sm:items-end" onSubmit={(event) => {
+    event.preventDefault();
+    void action.run(() => adminCommerce.elevate(token, otp), "Ações sensíveis liberadas.").then(() => {
+      setOtp(""); setUntil(elevationExpiresAt());
+    });
+  }}>
+    <Field label="Código do autenticador" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required
+      value={otp} onChange={(e) => setOtp(e.target.value)} />
+    <button className="button button--secondary" disabled={action.busy}>Liberar ações sensíveis</button>
+    {until && <p className="text-sm text-emerald">Liberadas até {dateTime(new Date(until).toISOString())}.</p>}
+    <Message text={action.message} />
+  </form>;
 }

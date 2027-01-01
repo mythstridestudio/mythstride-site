@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { commerceFailure } from "@/lib/api/commerce";
 
 const reasons: Record<string, string> = {
-  NotOperator: "Sua conta não é operadora financeira.",
+  NotOperator: "Sua conta não está autorizada para esta operação.",
+  StepUpRequired: "Libere as ações sensíveis com o código do autenticador, no topo da página.",
+  Changed: "O valor já reembolsado mudou. Atualize o pedido e confira antes de tentar de novo.",
   CodeRequired: "Informe um código válido e ainda não usado do autenticador.",
   Locked: "Muitas tentativas. Aguarde 15 minutos.",
   Refused: "A operação foi recusada no estado atual.",
