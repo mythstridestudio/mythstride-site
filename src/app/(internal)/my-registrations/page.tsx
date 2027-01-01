@@ -3,40 +3,44 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AuthenticatedTopbar from "@/components/AuthenticatedTopbar";
+import OrderPanel from "@/components/commerce/OrderPanel";
+import { Notice } from "@/components/commerce/ui";
 import { useAuth } from "@/contexts/AuthContext";
-import { listMyCommerceOrders, type CommerceOrder } from "@/lib/api/commerce";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { getCommerceConfig, listMyOrders, type CommerceOrder, type PaymentMethod } from "@/lib/api/commerce";
+import { commerceCopy } from "@/lib/commerce/copy";
 
 export default function MyRegistrationsPage() {
   const { token, status } = useAuth();
-  const [orders, setOrders] = useState<CommerceOrder[]>([]);
+  const { lang } = useLanguage();
+  const locale = lang.startsWith("en") ? "en" : lang.startsWith("es") ? "es" : "pt-BR";
+  const copy = commerceCopy[locale];
+  const [orders, setOrders] = useState<CommerceOrder[] | null>(null);
+  const [methods, setMethods] = useState<PaymentMethod[]>([]);
   const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!token) return;
     let active = true;
-    listMyCommerceOrders(token).then((data) => { if (active) setOrders(data); })
-      .catch(() => { if (active) setError(true); })
-      .finally(() => { if (active) setLoading(false); });
+    getCommerceConfig().then((config) => { if (active) setMethods(config.paymentMethods); }).catch(() => {});
+    listMyOrders(token).then((data) => { if (active) setOrders(data); })
+      .catch(() => { if (active) setError(true); });
     return () => { active = false; };
   }, [token]);
 
   return <main className="min-h-screen bg-void text-text-primary">
     <AuthenticatedTopbar />
-    <div className="mx-auto max-w-4xl px-4 pb-20 pt-28 sm:px-6">
-      <h1 className="font-display text-3xl text-gold-bright">Minhas inscrições</h1>
-      <p className="mt-3 text-sm text-text-secondary">Pedidos e pagamentos confirmados pela sua conta MythStride.</p>
-      {status === "unauthenticated" && <Link href="/login/" className="mt-6 inline-block text-gold-bright underline">Entrar</Link>}
-      {loading && token && <p className="mt-6" role="status">Carregando pedidos...</p>}
-      {error && <p className="mt-6 text-hp-red" role="alert">Não foi possível consultar seus pedidos.</p>}
-      {!loading && !error && orders.length === 0 && <p className="mt-6">Nenhuma inscrição comercial encontrada.</p>}
-      <ul className="mt-6 grid gap-4">
-        {orders.map((order) => <li key={order.id} className="app-panel rounded-xl p-5">
-          <p className="break-all text-xs text-text-muted">Pedido {order.id}</p>
-          <p className="mt-2 font-display text-xl text-gold-bright">{order.status === "Confirmed" ? "Inscrição confirmada" : "Pedido " + order.status}</p>
-          <p className="mt-2 text-sm text-text-secondary">{new Intl.NumberFormat("pt-BR", { style: "currency", currency: order.currency }).format(order.priceMinor / 100)}</p>
-        </li>)}
-      </ul>
+    <div className="mx-auto max-w-2xl px-4 pb-24 pt-28 sm:px-6">
+      <h1 className="font-display text-3xl text-gold-bright">{copy.myTitle}</h1>
+      <p className="mt-3 text-sm text-text-secondary">{copy.myIntro}</p>
+      <div className="mt-6 grid gap-5">
+        {status === "unauthenticated" && <Link href="/login/" className="text-gold-bright underline">{copy.signIn}</Link>}
+        {token && !orders && !error && <p role="status">{copy.loading}</p>}
+        {error && <Notice tone="error">{copy.myError}</Notice>}
+        {orders?.length === 0 && <p>{copy.myEmpty}</p>}
+        {token && orders?.map((order) => <OrderPanel key={order.id} copy={copy} locale={locale} token={token}
+          initial={order} methods={methods} />)}
+      </div>
     </div>
   </main>;
 }
