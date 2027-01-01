@@ -54,4 +54,4 @@ export function toLocalInput(value: string | null | undefined) {
 
 /** The order is waiting, but the provider never confirmed a charge to pay. */
 export const chargeMissing = (payment: { method: string; pixCopyPaste: string | null; checkoutUrl: string | null }) =>
-  payment.method === "pix" ? !payment.pixCopyPaste : !payment.checkoutUrl;
+  !payment.checkoutUrl && !(payment.method === "pix" && payment.pixCopyPaste);

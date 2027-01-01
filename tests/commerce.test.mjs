@@ -85,6 +85,8 @@ test("a pending order without a charge can ask for one again", async () => {
   assert.equal(chargeMissing({ method: "pix", pixCopyPaste: "000201", checkoutUrl: null }), false);
   assert.equal(chargeMissing({ method: "card", pixCopyPaste: null, checkoutUrl: null }), true);
   assert.equal(chargeMissing({ method: "card", pixCopyPaste: null, checkoutUrl: "https://pay.example" }), false);
+  // A provider page that takes Pix gives an address, not a code.
+  assert.equal(chargeMissing({ method: "pix", pixCopyPaste: null, checkoutUrl: "https://pay.example" }), false);
 });
 
 test("a refund states the returned total the operator saw", async () => {

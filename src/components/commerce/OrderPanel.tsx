@@ -84,10 +84,10 @@ export default function OrderPanel({ copy, locale, token, initial, methods }: {
         }}>{copy.copy}</button>
         {copied && <Notice tone="success">{copy.copied}</Notice>}
       </>}
-      {payment.method === "card" && <>
-        <p className="text-sm text-text-secondary">{copy.cardNote}</p>
-        {checkoutUrl && <a className="button button--primary w-full text-center" href={checkoutUrl}
-          rel="noreferrer noopener">{copy.openCard}</a>}
+      {!(payment.method === "pix" && payment.pixCopyPaste) && checkoutUrl && <>
+        <p className="text-sm text-text-secondary">{payment.method === "pix" ? copy.pixHosted : copy.cardNote}</p>
+        <a className="button button--primary w-full text-center" href={checkoutUrl}
+          rel="noreferrer noopener">{copy.openCard}</a>
       </>}
       {chargeMissing(payment) && <>
         <Notice tone="error">{copy.chargeMissing}</Notice>
