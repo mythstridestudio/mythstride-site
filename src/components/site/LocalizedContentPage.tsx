@@ -11,6 +11,7 @@ import {
 import { siteCopy } from "@/content/site";
 import { serializeStructuredData } from "@/lib/structured-data";
 import { getLocalizedText, localePath, type PublicLocale } from "@/lib/locales";
+import CommerceOffers from "@/components/site/CommerceOffers";
 
 type LocalizedContentPageProps = {
   locale: PublicLocale;
@@ -76,6 +77,7 @@ export function LocalizedContentPage({
           ) : (
             <div className="site-container">
               <ContentSections sections={content.sections} />
+              {slug === "events" ? <CommerceOffers locale={locale} /> : null}
               {slug === "support" ? <SupportLinks locale={locale} /> : null}
               {slug === "privacy" ? <PrivacyControlLink locale={locale} /> : null}
             </div>

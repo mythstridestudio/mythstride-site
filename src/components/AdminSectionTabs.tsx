@@ -16,7 +16,7 @@ import {
   CloseIcon,
 } from "@/components/Icons";
 
-export type AdminSection = "overview" | "statistics" | "users" | "events" | "create-event" | "medals" | "deliveries" | "announcements" | "logs";
+export type AdminSection = "overview" | "statistics" | "users" | "events" | "create-event" | "commerce" | "medals" | "deliveries" | "announcements" | "logs";
 
 const links = [
   { id: "overview", label: "Visão Geral", href: "/admin", icon: HomeIcon },
@@ -24,6 +24,7 @@ const links = [
   { id: "users", label: "Usuários", href: "/admin/users", icon: UsersIcon },
   { id: "events", label: "Eventos", href: "/admin/events", icon: ScrollIcon },
   { id: "create-event", label: "Cadastrar Evento", href: "/admin/events/create", icon: CrownIcon },
+  { id: "commerce", label: "Commerce", href: "/admin/commerce", icon: ChartIcon },
   { id: "medals", label: "Medalhas", href: "/admin/medals", icon: TrophyIcon },
   { id: "deliveries", label: "Entregas", href: "/admin/deliveries", icon: CrownIcon },
   { id: "announcements", label: "Comunicados", href: "/admin/announcements", icon: BookIcon },
