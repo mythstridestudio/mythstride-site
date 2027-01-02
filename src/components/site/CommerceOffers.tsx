@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { listCommerceOffers, offerCopy, type CommerceOffer } from "@/lib/api/commerce";
+import { getCommerceConfig, listCommerceOffers, offerCopy, type CommerceOffer } from "@/lib/api/commerce";
 import { getLocalizedText, type PublicLocale } from "@/lib/locales";
 
 export default function CommerceOffers({ locale }: { locale: PublicLocale }) {
   const [offers, setOffers] = useState<CommerceOffer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // Selling is decided by the API, not by how the site was built.
+  const [selling, setSelling] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -16,13 +18,14 @@ export default function CommerceOffers({ locale }: { locale: PublicLocale }) {
       if (active) { setOffers(items); setError(false); }
     }).catch(() => { if (active) setError(true); })
       .finally(() => { if (active) setLoading(false); });
+    getCommerceConfig().then((config) => { if (active) setSelling(config.checkoutEnabled); })
+      .catch(() => {});
     return () => { active = false; };
   }, []);
 
   const title = getLocalizedText(locale, {
     "pt-BR": "Inscrições MythStride", en: "MythStride registrations", es: "Inscripciones MythStride",
   });
-  const testMode = process.env.NEXT_PUBLIC_COMMERCE_TEST_MODE === "true";
 
   return (
     <section aria-labelledby="commerce-title" className="mx-auto max-w-6xl px-4 pb-20 pt-12 sm:px-6">
@@ -43,8 +46,7 @@ export default function CommerceOffers({ locale }: { locale: PublicLocale }) {
         {offers.map((offer) => {
           const copy = offerCopy(offer, locale);
           const available = offer.available > 0;
-          const canCheckout = available && !offer.hasPhysicalItem &&
-            (testMode || (offer.priceMinor === 0 && process.env.NEXT_PUBLIC_COMMERCE_LIVE === "true"));
+          const canCheckout = available && selling;
           const price = new Intl.NumberFormat(locale, { style: "currency", currency: offer.currency })
             .format(offer.priceMinor / 100);
           return (

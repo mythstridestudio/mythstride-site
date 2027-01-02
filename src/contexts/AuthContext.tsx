@@ -29,6 +29,8 @@ interface AuthContextValue {
   loading: boolean;
   isAuthenticated: boolean;
   login: (credentials: AuthLoginRequest) => Promise<void>;
+  /** Replaces the session token, e.g. after the account gains a player. */
+  adoptToken: (accessToken: string) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
@@ -85,10 +87,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (credentials: AuthLoginRequest) => {
       setStatus("loading");
-      const response = await loginWithEmail(credentials);
+      let response: Awaited<ReturnType<typeof loginWithEmail>>;
+      try {
+        response = await loginWithEmail(credentials);
+      } catch (error) {
+        // A refused sign-in must not leave the session "loading" forever.
+        setStatus("unauthenticated");
+        throw error;
+      }
       writeStoredAccessToken(response.token);
       setToken(response.token);
       await loadUser(response.token);
+    },
+    [loadUser],
+  );
+
+  const adoptToken = useCallback(
+    async (accessToken: string) => {
+      writeStoredAccessToken(accessToken);
+      setToken(accessToken);
+      await loadUser(accessToken);
     },
     [loadUser],
   );
@@ -111,8 +129,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       logout,
       refreshUser,
+      adoptToken,
     }),
-    [login, logout, refreshUser, status, token, user],
+    [adoptToken, login, logout, refreshUser, status, token, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
